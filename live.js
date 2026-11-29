@@ -6,7 +6,7 @@ const stage = document.getElementById("bench-stage");
 const svg = stage.querySelector("svg");
 const readout = stage.closest(".iso-plate").querySelector("[data-readout]");
 const info = document.getElementById("info");
-const tabs = [...document.querySelectorAll(".view[data-view=anatomy] .tab")];
+const tabs = [...document.querySelectorAll(".view[data-view=types] .tab")];
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const needle = svg.querySelector('[data-part="needle"]');
 const hydro = svg.querySelector('[data-part="hydrometer"]');
@@ -119,7 +119,7 @@ function select(next, focus = false, fromUser = true) {
   caskText.textContent = w.cask;
   caskAge.textContent = w.age === "NAS" ? "NAS" : w.age.replace("년", " YRS");
   renderInfo(w);
-  if (fromUser) window.WA.setSub("anatomy", w.id);
+  if (fromUser) window.WA.setSub("types", w.id);
   run();
 }
 
@@ -172,7 +172,7 @@ svg.addEventListener("pointermove", (e) => {
 });
 svg.addEventListener("pointerleave", () => { bubble.hidden = true; tipFor = null; });
 // 나라별 아코디언: 한 번에 한 묶음만 펼친다
-const groups = [...document.querySelectorAll(".view[data-view=anatomy] .tab-group")];
+const groups = [...document.querySelectorAll(".view[data-view=types] .tab-group")];
 function openGroup(g, toggle = false) {
   const open = toggle ? !g.hasAttribute("data-open") : true;
   groups.forEach((x) => {
@@ -192,11 +192,11 @@ const keys = (e) => {
   e.preventDefault();
   select(to, e.currentTarget !== stage);
 };
-document.querySelector(".view[data-view=anatomy] .tabs").addEventListener("keydown", keys);
+document.querySelector(".view[data-view=types] .tabs").addEventListener("keydown", keys);
 stage.addEventListener("keydown", keys);
 
-const start = W.findIndex((w) => w.id === window.WA.sub("anatomy"));
-window.addEventListener("wa:sub", (e) => { if (e.detail.name === "anatomy") { const i = W.findIndex((w) => w.id === e.detail.sub); if (i >= 0) select(i, false, false); } });
+const start = W.findIndex((w) => w.id === window.WA.sub("types"));
+window.addEventListener("wa:sub", (e) => { if (e.detail.name === "types") { const i = W.findIndex((w) => w.id === e.detail.sub); if (i >= 0) select(i, false, false); } });
 now.grains = [...W[Math.max(0, start)].grains];
 now.peat = W[Math.max(0, start)].peat;
 now.abv = W[Math.max(0, start)].abv;

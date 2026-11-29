@@ -554,7 +554,7 @@ const liveFile = (name, view) => (view ? `window.WA.init[${JSON.stringify(view)}
 // 그림은 따로 파일로: 보는 탭의 그림만 먼저 불러온다
 mkdirSync(join(HERE, "figs"), { recursive: true });
 const FIG_VERSION = {};
-for (const [name, markup] of [["anatomy", svg], ["brands", brandsFig.svg], ["serve", serveFig.svg]]) {
+for (const [name, markup] of [["types", svg], ["brands", brandsFig.svg], ["serve", serveFig.svg]]) {
   const js = `(window.WA_FIG = window.WA_FIG || {})[${JSON.stringify(name)}] = ${JSON.stringify(markup)};\n`;
   writeFileSync(join(HERE, "figs", name + ".js"), js);
   FIG_VERSION[name] = createHash("sha1").update(js).digest("hex").slice(0, 8);
@@ -564,7 +564,7 @@ const brandChips = CATEGORIES.map((c) => `<div class="chip-group"><span class="c
 const serveChips = SERVES.map((s, i) => `<button type="button" class="chip serve-chip" data-serve-chip="${s.id}"><b>${String(i + 1).padStart(2, "0")}</b>${esc(s.ko)}</button>`).join("");
 
 const VIEWS = [
-  { id: "anatomy", ko: "위스키 해부도", sub: "21가지 종류" },
+  { id: "types", ko: "위스키 해부도", sub: "21가지 종류" },
   { id: "brands", ko: "브랜드 도감", sub: "20병 · 레시피" },
   { id: "serve", ko: "즐기는 법", sub: "샷 · 온더록 · 칵테일" },
   { id: "guide", ko: "맛 지도 · 용어", sub: "나에게 맞는 병 찾기" },
@@ -589,13 +589,13 @@ const html = `<!doctype html>
     <a class="home-link" href="https://bakkssi.github.io/sul-home/">← 전체 목록</a>
     <p class="eyebrow">WHISKY · 21 TYPES</p>
     <h1>인포그래픽으로 말아주는 <em>위스키</em></h1>
-    <p class="lede">위스키 맛은 곡물, 피트 연기, 증류기, 숙성 통에 따라 달라집니다. 종류 21가지와 브랜드 20병을 그림으로 비교해 볼 수 있어요. <a class="lede-link" href="https://bakkssi.github.io/whisky-anatomy-pro/">애주가 편 보기 →</a></p>
+    <p class="lede">위스키 맛은 곡물, 피트 연기, 증류기, 숙성 통에 따라 달라집니다. 종류 21가지와 브랜드 20병을 그림으로 비교해 볼 수 있어요. <a class="lede-link" href="https://bakkssi.github.io/whisky-pro/">애주가 편 보기 →</a></p>
     <button class="theme" type="button" aria-label="밝은/어두운 테마 바꾸기"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button>
   </div>
 </header>
 <nav class="view-nav" role="tablist" aria-label="화면 고르기"><div class="wrap view-tabs">${viewNav}</div></nav>
 <main class="wrap">
-<section class="view view-split" data-view="anatomy" role="tabpanel">
+<section class="view view-split" data-view="types" role="tabpanel">
   <aside class="side"><p class="side-title">종류 고르기</p><nav class="tabs" role="tablist" aria-label="위스키 고르기">${tabs}</nav></aside>
   <div class="center">
   ${k.plateHtml({
@@ -612,7 +612,7 @@ const html = `<!doctype html>
       { mark: "raised", label: "⑥ 숯 여과통: 테네시 위스키에서만 켜져요" },
     ],
     caption: "모든 수치는 각 종류의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 블렌드·캐나디안·콘 위스키 등의 곡물 비율은 대표적인 예시입니다.",
-    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="anatomy" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div><div class="bubble" id="bench-tip" role="tooltip" hidden></div>`,
+    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="types" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div><div class="bubble" id="bench-tip" role="tooltip" hidden></div>`,
   })}
   </div>
   <section class="card" id="info" aria-live="polite"></section>
@@ -700,7 +700,7 @@ const BRAND_CFG = ${JSON.stringify({ P: brandsFig.config.P, order: brandsFig.con
 const SERVE_CFG = ${JSON.stringify({ serves: SERVES, brands: BRANDS.map((b) => ({ id: b.id, ko: b.ko, c: b.c })) })};
 const FIG_VERSION = ${JSON.stringify(FIG_VERSION)};
 ${liveFile("live-nav.js")}
-${liveFile("live.js", "anatomy")}
+${liveFile("live.js", "types")}
 ${liveFile("live-brands.js", "brands")}
 ${liveFile("live-serve.js", "serve")}
 ${liveFile("live-guide.js")}
