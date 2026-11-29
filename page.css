@@ -130,7 +130,7 @@ h1 em{font-style:normal;color:var(--amber)}
 
 /* 화면 탭 */
 .view-nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--anatomy-page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:28px}
-.view-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0}
+.view-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 0}
 .view-tab{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid transparent;background:none;color:var(--anatomy-text);font:inherit;cursor:pointer;transition:background .2s,border-color .2s}
 .view-tab:hover{background:color-mix(in srgb,var(--anatomy-mid) 12%,transparent)}
 .view-tab:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
@@ -138,7 +138,7 @@ h1 em{font-style:normal;color:var(--amber)}
 .vt-no{grid-row:1/3;font:11px/1 var(--anatomy-mono);color:var(--amber)}
 .vt-ko{color:var(--anatomy-strong);font-weight:700;font-size:15px}
 .vt-sub{font-size:12px;color:var(--anatomy-muted)}
-@media (max-width:700px){.view-tabs{grid-template-columns:repeat(4,minmax(120px,1fr));overflow-x:auto}.vt-sub{display:none}}
+@media (max-width:700px){.view-tabs{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.vt-sub{display:none}}
 .view{padding-top:8px}
 .view[hidden]{display:none}
 .view .tabs{margin-top:20px}
@@ -217,7 +217,7 @@ h1 em{font-style:normal;color:var(--amber)}
   .view-tab{padding:8px 8px;grid-template-columns:1fr}
   .vt-no{display:none}
   .vt-ko{font-size:13px;text-align:center}
-  .view-tabs{grid-template-columns:repeat(4,1fr);overflow:visible;gap:4px}
+  .view-tabs{grid-template-columns:repeat(5,1fr);overflow:visible;gap:4px}
   .chip-group{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
   .chip-group::-webkit-scrollbar{display:none}
   .chip{flex:none}
@@ -298,12 +298,13 @@ h1 em{font-style:normal;color:var(--amber)}
 .map-pt:hover .map-lead,.map-pt:focus-visible .map-lead{stroke:var(--amber)}
 /* 맛 지도 화면: 왼쪽 분포도, 오른쪽 용어 */
 @media (min-width:1100px){
-  .guide-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;padding-top:18px;margin-bottom:36px}
+  .guide-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start;padding-top:18px;margin-bottom:36px}
   .guide-split .iso-figure{margin:0}
   .guide-split .iso-plate{padding:46px 16px 40px}
   .guide-terms{margin:0}
   .guide-terms h2{margin-top:2px}
-  .guide-terms .glossary{grid-template-columns:repeat(2,1fr)}
+  .guide-terms .glossary{grid-template-columns:1fr;gap:8px}
+  .guide-terms .glossary div{padding:11px 14px}
 }
 /* 작업대 말풍선 */
 .bubble{position:absolute;top:0;left:0;z-index:4;width:max-content;max-width:250px;padding:10px 13px 11px;border-radius:12px;background:var(--anatomy-strong);color:var(--anatomy-page);font-size:12.5px;line-height:1.5;pointer-events:none;box-shadow:0 8px 24px #0005}
@@ -360,3 +361,29 @@ h1 em{font-style:normal;color:var(--amber)}
   .view-nav{margin-top:14px}
   .view-tab{padding:7px 14px}
 }
+
+.compare-sec{padding-top:18px}
+.section-note{margin:-6px 0 16px;color:var(--anatomy-muted);font-size:13.5px}
+/* 나에게 맞는 위스키 찾기 */
+.finder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;margin:18px 0 40px;padding:24px;border-radius:14px;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--line)}
+.finder h2{margin:0 0 10px;color:var(--anatomy-strong);font-size:20px}
+.fq{margin:14px 0 0}
+.fq-label{display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--anatomy-strong)}
+.fq-label small{font-weight:400;color:var(--anatomy-muted);margin-left:4px}
+.fq-opts{display:flex;flex-wrap:wrap;gap:6px}
+.finder-result{min-height:200px}
+.finder-empty{margin:0;padding:40px 0;color:var(--anatomy-muted);text-align:center}
+.finder-title{margin:0 0 10px;font-size:13px;color:var(--anatomy-muted)}
+.finder-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.finder-list li{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--anatomy-mid) 8%,transparent);border-left:3px solid var(--c)}
+.fr-rank{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:700 13px var(--anatomy-mono)}
+.fr-name{margin:0;color:var(--anatomy-strong);font-weight:700;font-size:15.5px}
+.fr-name small{font-weight:400;font-size:12.5px;color:var(--anatomy-muted);margin-left:6px}
+.fr-meter{margin:6px 0}
+.fr-meter i{background:var(--amber)!important}
+.fr-why{margin:0;font-size:13px;color:var(--anatomy-strong)}
+.fr-notes{margin:2px 0 0;font-size:12.5px;color:var(--anatomy-muted)}
+.finder-list .peek-btn{margin:0;white-space:nowrap}
+.finder-more{margin:12px 0 0;font-size:13px;color:var(--anatomy-muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.finder-more .chip{margin:0}
+@media (max-width:900px){.finder{grid-template-columns:1fr;padding:18px}.finder-list li{grid-template-columns:auto 1fr}.finder-list .peek-btn{grid-column:2;justify-self:start}}

@@ -567,7 +567,8 @@ const VIEWS = [
   { id: "anatomy", ko: "위스키 해부도", sub: "21가지 종류" },
   { id: "brands", ko: "브랜드 도감", sub: "20병 · 레시피" },
   { id: "serve", ko: "즐기는 법", sub: "샷 · 온더록 · 칵테일" },
-  { id: "guide", ko: "맛 지도 · 비교", sub: "나에게 맞는 병 찾기" },
+  { id: "guide", ko: "맛 지도 · 용어", sub: "나에게 맞는 병 찾기" },
+  { id: "compare", ko: "병 찾기 · 비교", sub: "취향으로 고르기 · 21종 표" },
 ];
 const viewNav = VIEWS.map((v, i) => `<button type="button" class="view-tab" role="tab" data-view-tab="${v.id}" aria-selected="${i === 0}"><span class="vt-no">${String(i + 1).padStart(2, "0")}</span><span class="vt-ko">${v.ko}</span><span class="vt-sub">${v.sub}</span></button>`).join("");
 
@@ -669,8 +670,21 @@ const html = `<!doctype html>
     <dl class="glossary">${glossary.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
   </section>
   </div>
-  <section class="section">
-    <h2>한눈에 비교</h2>
+</section>
+<section class="view" data-view="compare" role="tabpanel" hidden>
+  <section class="finder" id="finder" aria-labelledby="finder-h">
+    <div class="finder-q">
+      <h2 id="finder-h">나에게 맞는 위스키 찾기</h2>
+      <p class="section-note">원하는 것을 고르면 브랜드 20병 가운데 잘 맞는 병을 골라 드려요.</p>
+      <div class="fq"><span class="fq-label">맛 <small>여러 개 가능</small></span><div class="fq-opts" data-q="flavor" data-multi>${[["fruit","과일 · 꽃"],["honey","꿀 · 바닐라"],["wood","캐러멜 · 나무"],["spice","스파이시"],["sherry","셰리 · 건과일"],["smoky","스모키 · 피트"]].map(([v,t])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="false">${t}</button>`).join("")}</div></div>
+      <div class="fq"><span class="fq-label">도수</span><div class="fq-opts" data-q="abv">${[["any","상관없음"],["40","40% 안팎"],["45","43~46%"],["50","50% 이상"]].map(([v,t],i)=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${i===0}">${t}</button>`).join("")}</div></div>
+      <div class="fq"><span class="fq-label">느낌</span><div class="fq-opts" data-q="body">${[["any","상관없음"],["light","가볍고 산뜻"],["mid","중간"],["rich","묵직하고 진함"]].map(([v,t],i)=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${i===0}">${t}</button>`).join("")}</div></div>
+    </div>
+    <div class="finder-result" id="finder-result" aria-live="polite"></div>
+  </section>
+  <section class="section compare-sec">
+    <h2>21가지 종류 한눈에 비교</h2>
+    <p class="section-note">곡물, 증류, 통, 피트, 도수를 나란히 놓았어요. 오른쪽 칸의 병을 누르면 브랜드 도감으로 넘어가요.</p>
     <div class="table-wrap">${table}</div>
   </section>
 </section>
@@ -689,6 +703,7 @@ ${liveFile("live.js", "anatomy")}
 ${liveFile("live-brands.js", "brands")}
 ${liveFile("live-serve.js", "serve")}
 ${liveFile("live-guide.js")}
+${liveFile("live-finder.js")}
 window.WA.boot();
 </script>
 </body>
