@@ -25,21 +25,40 @@ export function buildMap() {
   const pts = BRANDS.map((b) => ({ b, x: X(b.taste[0]), y: Y(b.taste[1]) }));
   pts.forEach((p) => placed.push({ x: p.x - 7, y: p.y - 7, w: 14, h: 14 }));
   const labels = [];
-  for (const p of [...pts].sort((a, b) => b.y - a.y)) {
-    const w = p.b.ko.length * 12.5 + 6, h = 16;
-    const tries = [[10, -8, "start"], [-10, -8, "end"], [10, -26, "start"], [-10, 10, "end"], [10, 10, "start"], [-10, -26, "end"], [14, -44, "start"], [-14, 26, "end"]];
-    let chosen = tries[0];
-    for (const t of tries) {
-      const rx = t[2] === "start" ? p.x + t[0] : p.x + t[0] - w;
-      const r = { x: rx, y: p.y + t[1], w, h };
-      if (!hit(r) && rx > L && rx + w < W - 4) { chosen = t; break; }
+  // 글자 폭: 한글 ≈ 글자 크기, 영문·숫자 ≈ 0.6배 (14px 기준)
+  const widthOf = (t) => [...t].reduce((s, ch) => s + (/[가-힣]/.test(ch) ? 12.6 : ch === " " ? 3.8 : 7.8), 0) + 6;
+  const h = 18;
+  // 빽빽한 곳부터: 이웃이 많은 점을 먼저 자리 잡게 한다
+  const crowd = (p) => pts.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) < 90).length;
+  for (const p of [...pts].sort((a, b) => crowd(b) - crowd(a))) {
+    const w = widthOf(p.b.ko);
+    const cands = [];
+    for (const r of [11, 24, 38, 54]) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+        // 라벨 상자의 기준점: 오른쪽이면 왼쪽 끝을, 왼쪽이면 오른쪽 끝을, 위·아래면 가운데를 점에 맞춘다
+        const ax = p.x + dx * r, ay = p.y + dy * r * 0.8;
+        const x = dx > 0 ? ax : dx < 0 ? ax - w : ax - w / 2;
+        const y = ay - h / 2 + (dy < 0 ? -h / 2 + 4 : dy > 0 ? h / 2 - 4 : 0);
+        cands.push({ x, y, r, dx, dy });
+      }
     }
-    const rx = chosen[2] === "start" ? p.x + chosen[0] : p.x + chosen[0] - w;
-    placed.push({ x: rx, y: p.y + chosen[1], w, h });
-    labels.push({ p, tx: p.x + chosen[0], ty: p.y + chosen[1] + 12.5, anchor: chosen[2] });
+    let best = null;
+    for (const c of cands) {
+      const rect = { x: c.x, y: c.y, w, h };
+      if (rect.x < L + 4 || rect.x + w > W - R || rect.y < T || rect.y + h > H - B) continue;
+      if (hit(rect)) continue;
+      best = c;
+      break;
+    }
+    if (!best) best = cands[0];
+    placed.push({ x: best.x, y: best.y, w, h });
+    labels.push({ p, x: best.x, y: best.y, w, far: best.r > 12 });
   }
-  for (const { p, tx, ty, anchor } of labels) {
-    out.push(`<g class="map-pt" data-map-brand="${p.b.id}" style="--c:${p.b.c}" tabindex="0" role="button" aria-label="${esc(p.b.ko)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" class="map-hit"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6.5" class="map-dot"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${esc(p.b.ko)}</text></g>`);
+  for (const { p, x, y, w, far } of labels) {
+    // 점에서 멀리 떨어진 이름표는 가장 가까운 상자 모서리까지 가는 선으로 잇는다
+    const cx = Math.max(x, Math.min(x + w, p.x)), cy = Math.max(y + 2, Math.min(y + h - 2, p.y));
+    const lead = far ? `<line class="map-lead" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}"/>` : "";
+    out.push(`<g class="map-pt" data-map-brand="${p.b.id}" style="--c:${p.b.c}" tabindex="0" role="button" aria-label="${esc(p.b.ko)}">${lead}<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" class="map-hit"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6.5" class="map-dot"/><text x="${(x + 3).toFixed(1)}" y="${(y + h - 4.5).toFixed(1)}">${esc(p.b.ko)}</text></g>`);
   }
   const legend = CATEGORIES.map((c) => `<span>${esc(c.ko)}</span>`).join("");
   return {

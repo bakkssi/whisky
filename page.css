@@ -293,6 +293,9 @@ h1 em{font-style:normal;color:var(--amber)}
 
 .lede-link{margin-left:8px;text-decoration:none;font-weight:600;white-space:nowrap}
 .lede-link:hover{text-decoration:underline}
+.map-pt text{font-size:14px}
+.map-lead{stroke:var(--anatomy-mid);stroke-width:1.2;opacity:.8}
+.map-pt:hover .map-lead,.map-pt:focus-visible .map-lead{stroke:var(--amber)}
 /* 맛 지도 화면: 왼쪽 분포도, 오른쪽 용어 */
 @media (min-width:1100px){
   .guide-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;padding-top:18px;margin-bottom:36px}
