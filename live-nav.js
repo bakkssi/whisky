@@ -103,7 +103,7 @@ function fitStage(stage) {
   const pad = 10;
   svg.setAttribute("viewBox", `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.width + pad * 2).toFixed(1)} ${(b.height + pad * 2).toFixed(1)}`);
   stage.setAttribute("data-pan", "");
-  if (!stage.dataset.panned) { stage.dataset.auto = "1"; stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2; }
+  if (!stage.dataset.panned) { stage.dataset.auto = "1"; stage.scrollLeft = stage.id === "bench-stage" ? 0 : (stage.scrollWidth - stage.clientWidth) / 2; }
 }
 function fitVisible() { document.querySelectorAll(".iso-stage").forEach((st) => { if (st.querySelector("svg")) fitStage(st); }); }
 window.WA.fitVisible = fitVisible;

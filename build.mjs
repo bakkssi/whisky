@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "./kit/iso-kit.mjs";
 import * as G from "./kit/lathe.mjs";
 import { tubePieces, tubeSvg } from "./kit/tube.mjs";
-import { WHISKIES, GRAINS } from "./data.mjs";
+import { WHISKIES, GRAINS, GROUPS } from "./data.mjs";
 import { BRANDS, CATEGORIES, SERVES } from "./brands.mjs";
 import { buildBrands } from "./fig-brands.mjs";
 import { buildServe } from "./fig-serve.mjs";
@@ -23,10 +23,10 @@ const FOOT_H = 5;
 
 const RACK = { x: -196, y: -58, w: 74, d: 26, r: 3 };
 const RACK_H = 6;
-const BIN_R = 6.6;
+const BIN_R = 5.7;
 const BIN_Z = RACK_H + 4;
 const BIN_H = 66; // 100% 높이
-const BINS = [-185, -168, -151, -134].map((x) => [x, -44]);
+const BINS = [-187, -172.5, -158, -143.5, -129].map((x) => [x, -44]);
 const BOARD = { x: -197, y: -63, w: 76, d: 4, r: 1 };
 const BOARD_H = 88;
 
@@ -269,6 +269,40 @@ function condenser(x) {
 }
 
 // ── 오크통 ───────────────────────────────────────────────────────────
+// ── 숯 여과통 (테네시 위스키의 링컨 카운티 공정) ──────────────────────
+const VAT = [184, -54];
+function charcoalVat() {
+  const [x, y] = VAT;
+  const out = [`<path class="iso-halo" d="${k.haloOf({ x: x - 11, y: y - 11, w: 22, d: 22, r: 11 }, 0, 1, P)}" style="filter:blur(5px)"/>`];
+  out.push(S(k.cylinder(x, y, 11.5, 0, 3, P, 40, 0.5), { tone: "mid" }));
+  out.push(D(G.dotsOf(up(x, y, 3), 0, 9.6, 10, P, { fade: [0.04, 0.42] }), { size: 0.45 }));
+  const hoops = [7, 15, 25].map((z) => G.arcOf(up(x, y, 0), z, 10, P, { trim: 0 })).join("");
+  const staves = [];
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    const f = G.facingOf(up(x, y, 0), a, P, 0);
+    if (f < 0.4) continue;
+    staves.push({ d: k.segment(G.pointOf(up(x, y, 0), 7, 10, a), G.pointOf(up(x, y, 0), 25, 10, a), P), alpha: G.fadeOf(f, [0.4, 0.75]) });
+  }
+  out.push(S(k.cylinder(x, y, 10, 3, 30, P, 40), { tone: "hi", crease: "none", inner: k.fadedSvg(staves, { tone: "faint" }) + L(hoops, { tone: "mid" }) }));
+  out.push(S(k.cylinder(x, y, 10.6, 33, 1.6, P, 40, 0.4), { tone: "mid" }));
+  out.push(L(k.ring(x, y, 9, 34.6, P, 40), { tone: "lo" }));
+  // 위에서 보이는 숯 조각들
+  const coal = [];
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.39996, rr = 8 * Math.sqrt((i + 0.5) / 46);
+    coal.push(at([x + Math.cos(a) * rr, y + Math.sin(a) * rr, 34.4]));
+  }
+  out.push(`<g class="coal">${D(coal, { size: 1.1, tone: "hi" })}</g>`);
+  // 아래 배출구
+  const [vx, vy] = k.towardViewer(P);
+  const ta = Math.atan2(vy, vx) + 0.75;
+  const tap = [x + Math.cos(ta) * 10, y + Math.sin(ta) * 10];
+  out.push(S(G.disc(0, 4, 1.4, G.frameAlong([tap[0], tap[1], 4.6], [Math.cos(ta), Math.sin(ta), 0]), P), { tone: "mid" }));
+  out.push(k.faceTextSvg(k.topMatrix([x, y + 13.5], 3, P, "x"), "CHARCOAL", { size: 2.2, tone: "lo", anchor: "middle" }));
+  return out.join("");
+}
+
 function cask() {
   const F = G.frameOf(CASK_O, [1, 0, 0], [0, 1, 0], [0, 0, 1]);
   const out = [];
@@ -452,6 +486,7 @@ const last = STILLS[2] + COND_DX;
 pipe([[last + 3.8, STILL_Y, 7], [CASK_O[0] + CASK_L / 2, STILL_Y, 7], [CASK_O[0] + CASK_L / 2, STILL_Y, 64], [CASK_O[0] + CASK_L / 2, CASK_O[1], 64], [CASK_O[0] + CASK_L / 2, CASK_O[1], CASK_O[2] + caskR(CASK_L / 2) + 1.4]], 1.6, 6, "mid");
 
 put([CASK_O[0] + CASK_L / 2, CASK_O[1], 0], cask(), 4);
+put([VAT[0], VAT[1], 0], wrap('data-still="charcoal" class="still"', charcoalVat()));
 put([GLASS[0], GLASS[1], 0], glass());
 put([BOTTLE[0], BOTTLE[1], 0], bottle());
 put([JAR[0], JAR[1], 0], jar() + `<g data-part="hydrometer" transform="${k.translateAlong(P, [0, 0, HYDRO_REST])}">${hydrometer()}</g>` + jarFront());
@@ -487,12 +522,12 @@ const config = {
 };
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const tabs = WHISKIES.map(
-  (w, i) =>
-    `<button class="tab" role="tab" id="tab-${w.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-index="${i}" style="--dram:${w.color}"><span class="tab-dot"></span><span class="tab-ko">${esc(w.ko)}</span><span class="tab-en">${esc(w.en)}</span></button>`,
-).join("");
+const tabs = GROUPS.map((g) => `<div class="tab-group"><span class="tab-group-label">${esc(g.ko)} <small>${WHISKIES.filter((w) => w.group === g.id).length}</small></span><div class="tab-row">${WHISKIES.map((w, i) => ({ w, i })).filter(({ w }) => w.group === g.id).map(
+  ({ w, i }) =>
+    `<button class="tab" role="tab" id="tab-${w.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-index="${i}" style="--dram:${w.color}"><span class="tab-dot"></span><span class="tab-ko">${esc(w.ko)}</span></button>`,
+).join("")}</div></div>`).join("");
 
-const STYLE_BRANDS = { speyside: ["glenfiddich", "macallan", "balvenie"], islay: ["laphroaig"], bourbon: ["buffalo-trace", "makers-mark", "wild-turkey-101"], irish: ["jameson"], japanese: ["yamazaki", "kakubin"] };
+const STYLE_BRANDS = { speyside: ["glenfiddich", "macallan", "balvenie"], islay: ["laphroaig"], "blended-scotch": ["jw-black", "ballantines-17", "chivas-12"], bourbon: ["buffalo-trace", "jim-beam", "wild-turkey-101"], tennessee: ["jack-daniels"], wheated: ["makers-mark"], rye: ["bulleit-rye", "rittenhouse", "wild-turkey-rye"], irish: ["jameson"], canadian: ["crown-royal", "canadian-club"], japanese: ["yamazaki", "kakubin"] };
 const table = `<table class="compare"><thead><tr><th>스타일</th><th>곡물</th><th>증류</th><th>통</th><th>피트</th><th>도수</th><th>도감에서 보기</th></tr></thead><tbody>${WHISKIES.map(
   (w) => `<tr><th><span class="chip-dot" style="--dram:${w.color}"></span>${esc(w.ko)}</th><td>${esc(w.grainNote)}</td><td>${esc(w.stillNote)}</td><td>${esc(w.caskNote)}</td><td>${esc(w.peatNote)}</td><td>${w.abv}%</td><td class="go-cell">${(STYLE_BRANDS[w.id] || []).map((id) => { const b = BRANDS.find((x) => x.id === id); return `<button type="button" class="chip chip-sm" data-go-brand="${id}" style="--c:${b.c}"><i></i>${esc(b.ko)}</button>`; }).join("")}</td></tr>`,
 ).join("")}</tbody></table>`;
@@ -528,7 +563,7 @@ const brandChips = CATEGORIES.map((c) => `<div class="chip-group"><span class="c
 const serveChips = SERVES.map((s, i) => `<button type="button" class="chip serve-chip" data-serve-chip="${s.id}"><b>${String(i + 1).padStart(2, "0")}</b>${esc(s.ko)}</button>`).join("");
 
 const VIEWS = [
-  { id: "anatomy", ko: "위스키 해부도", sub: "5가지 스타일" },
+  { id: "anatomy", ko: "위스키 해부도", sub: "21가지 종류" },
   { id: "brands", ko: "브랜드 도감", sub: "20병 · 레시피" },
   { id: "serve", ko: "즐기는 법", sub: "샷 · 온더록 · 칵테일" },
   { id: "guide", ko: "맛 지도 · 비교", sub: "나에게 맞는 병 찾기" },
@@ -549,7 +584,7 @@ const html = `<!doctype html>
 <body class="iso" data-theme="dark">
 <header class="top">
   <div class="wrap">
-    <p class="eyebrow">WHISKY ANATOMY</p>
+    <p class="eyebrow">WHISKY ANATOMY · 21 TYPES</p>
     <h1>그림으로 배우는 <em>위스키 해부도</em></h1>
     <p class="lede">어떤 곡물로, 얼마나 연기를 쐬어, 어떤 증류기와 통으로 만들었는지가 맛을 정합니다. 아래 탭을 눌러 해부도, 브랜드 도감, 즐기는 법을 차례로 둘러보세요.</p>
     <button class="theme" type="button" aria-label="밝은/어두운 테마 바꾸기"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button>
@@ -565,13 +600,14 @@ const html = `<!doctype html>
     hint: "탭을 누르거나 ← → 키",
     readout: "",
     keys: [
-      { mark: "raised", label: "① 유리관: 곡물 비율 (맥아·옥수수·호밀·비맥아 보리)" },
+      { mark: "raised", label: "① 유리관: 곡물 비율 (맥아·옥수수·호밀·밀·비맥아 보리)" },
       { mark: "lit", label: "② 다이얼 바늘: 피트(훈연) ppm" },
       { mark: "raised", label: "③ 진하게 보이는 증류기만 실제로 사용" },
       { mark: "flat", label: "④ 통 머리에 새긴 캐스크 종류" },
       { mark: "lit", label: "⑤ 글라스 색 · 비중계가 가라앉는 깊이 = 도수" },
+      { mark: "raised", label: "⑥ 숯 여과통: 테네시 위스키에서만 켜져요" },
     ],
-    caption: "모든 수치는 각 스타일의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 아이리시의 곡물 비율은 블렌드의 예시(추정)입니다.",
+    caption: "모든 수치는 각 종류의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 블렌드·캐나디안·콘 위스키 등의 곡물 비율은 대표적인 예시입니다.",
     body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="anatomy" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div>`,
   })}
   <section class="card" id="info" aria-live="polite"></section>

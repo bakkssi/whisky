@@ -269,3 +269,23 @@ h1 em{font-style:normal;color:var(--amber)}
 .map-pt:hover text,.map-pt:focus-visible text{fill:var(--amber)}
 .go-cell{min-width:170px}
 .chip-sm{padding:3px 9px;font-size:12px;margin:0 4px 4px 0}
+
+/* 21종: 나라별로 묶은 선택 탭 */
+.view .tabs{display:grid;grid-template-columns:none;gap:10px;margin:20px 0 0}
+.tab-group{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:start}
+.tab-group-label{padding-top:8px;font-size:13px;font-weight:700;color:var(--anatomy-strong)}
+.tab-group-label small{font:11px var(--anatomy-mono);color:var(--amber);margin-left:4px}
+.tab-row{display:flex;flex-wrap:wrap;gap:6px}
+.view .tab{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;grid-template-columns:none}
+.view .tab .tab-dot{width:10px;height:10px;grid-row:auto}
+.view .tab .tab-ko{font-size:13px;font-weight:600}
+.grain-wheat{--g:#d9b46b}.bar-wheat{background:#d9b46b}
+.coal circle{fill:#1a1512!important;opacity:.95!important}
+.iso[data-theme="dark"] .coal circle{fill:#050505!important;stroke:#3a3a3a;stroke-width:.3}
+@media (max-width:760px){
+  .tab-group{grid-template-columns:1fr;gap:4px}
+  .tab-group-label{padding-top:0}
+  .tab-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .tab-row::-webkit-scrollbar{display:none}
+  .view .tab{flex:none}
+}
