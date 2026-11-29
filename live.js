@@ -112,6 +112,7 @@ function select(next, focus = false, fromUser = true) {
     t.setAttribute("aria-selected", String(i === index));
     t.tabIndex = i === index ? 0 : -1;
   });
+  openGroup(tabs[index].closest(".tab-group"));
   if (focus) tabs[index].focus();
   svg.style.setProperty("--dram", w.color);
   stillGroups.forEach((g) => g.toggleAttribute("data-on", w.stills.includes(g.dataset.still)));
@@ -123,6 +124,17 @@ function select(next, focus = false, fromUser = true) {
 }
 
 tabs.forEach((t, i) => t.addEventListener("click", () => select(i)));
+// 나라별 아코디언: 한 번에 한 묶음만 펼친다
+const groups = [...document.querySelectorAll(".view[data-view=anatomy] .tab-group")];
+function openGroup(g, toggle = false) {
+  const open = toggle ? !g.hasAttribute("data-open") : true;
+  groups.forEach((x) => {
+    const on = x === g ? open : false;
+    x.toggleAttribute("data-open", on);
+    x.querySelector(".tab-group-label").setAttribute("aria-expanded", String(on));
+  });
+}
+groups.forEach((g) => g.querySelector(".tab-group-label").addEventListener("click", () => openGroup(g, true)));
 const keys = (e) => {
   let to = null;
   if (e.key === "ArrowRight" || e.key === "ArrowDown") to = index + 1;

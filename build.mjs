@@ -522,10 +522,10 @@ const config = {
 };
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const tabs = GROUPS.map((g) => `<div class="tab-group"><span class="tab-group-label">${esc(g.ko)} <small>${WHISKIES.filter((w) => w.group === g.id).length}</small></span><div class="tab-row">${WHISKIES.map((w, i) => ({ w, i })).filter(({ w }) => w.group === g.id).map(
+const tabs = GROUPS.map((g, gi) => `<div class="tab-group"${gi === 0 ? " data-open" : ""}><button type="button" class="tab-group-label" aria-expanded="${gi === 0}">${esc(g.ko)} <small>${WHISKIES.filter((w) => w.group === g.id).length}</small><span class="caret" aria-hidden="true"></span></button><div class="acc-body"><div class="tab-row">${WHISKIES.map((w, i) => ({ w, i })).filter(({ w }) => w.group === g.id).map(
   ({ w, i }) =>
     `<button class="tab" role="tab" id="tab-${w.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-index="${i}" style="--dram:${w.color}"><span class="tab-dot"></span><span class="tab-ko">${esc(w.ko)}</span></button>`,
-).join("")}</div></div>`).join("");
+).join("")}</div></div></div>`).join("");
 
 const STYLE_BRANDS = { speyside: ["glenfiddich", "macallan", "balvenie"], islay: ["laphroaig"], "blended-scotch": ["jw-black", "ballantines-17", "chivas-12"], bourbon: ["buffalo-trace", "jim-beam", "wild-turkey-101"], tennessee: ["jack-daniels"], wheated: ["makers-mark"], rye: ["bulleit-rye", "rittenhouse", "wild-turkey-rye"], irish: ["jameson"], canadian: ["crown-royal", "canadian-club"], japanese: ["yamazaki", "kakubin"] };
 const table = `<table class="compare"><thead><tr><th>스타일</th><th>곡물</th><th>증류</th><th>통</th><th>피트</th><th>도수</th><th>도감에서 보기</th></tr></thead><tbody>${WHISKIES.map(
@@ -586,14 +586,15 @@ const html = `<!doctype html>
   <div class="wrap">
     <p class="eyebrow">WHISKY ANATOMY · 21 TYPES</p>
     <h1>그림으로 배우는 <em>위스키 해부도</em></h1>
-    <p class="lede">어떤 곡물로, 얼마나 연기를 쐬어, 어떤 증류기와 통으로 만들었는지가 맛을 정합니다. 아래 탭을 눌러 해부도, 브랜드 도감, 즐기는 법을 차례로 둘러보세요.</p>
+    <p class="lede">위스키 맛은 곡물, 피트 연기, 증류기, 숙성 통에 따라 달라집니다. 종류 21가지와 브랜드 20병을 그림으로 비교해 볼 수 있어요.</p>
     <button class="theme" type="button" aria-label="밝은/어두운 테마 바꾸기"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button>
   </div>
 </header>
 <nav class="view-nav" role="tablist" aria-label="화면 고르기"><div class="wrap view-tabs">${viewNav}</div></nav>
 <main class="wrap">
-<section class="view" data-view="anatomy" role="tabpanel">
-  <nav class="tabs" role="tablist" aria-label="위스키 고르기">${tabs}</nav>
+<section class="view view-split" data-view="anatomy" role="tabpanel">
+  <aside class="side"><p class="side-title">종류 고르기</p><nav class="tabs" role="tablist" aria-label="위스키 고르기">${tabs}</nav></aside>
+  <div class="center">
   ${k.plateHtml({
     fig: "Fig 1",
     title: "Whisky bench",
@@ -610,9 +611,12 @@ const html = `<!doctype html>
     caption: "모든 수치는 각 종류의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 블렌드·캐나디안·콘 위스키 등의 곡물 비율은 대표적인 예시입니다.",
     body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="anatomy" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div>`,
   })}
+  </div>
   <section class="card" id="info" aria-live="polite"></section>
 </section>
-<section class="view" data-view="brands" role="tabpanel" hidden>
+<section class="view view-split" data-view="brands" role="tabpanel" hidden>
+  <aside class="side"><p class="side-title">병 고르기</p><div class="chips">${brandChips}</div></aside>
+  <div class="center">
   ${k.plateHtml({
     fig: "Fig 2",
     title: "Back bar",
@@ -625,10 +629,12 @@ const html = `<!doctype html>
     caption: "병 모양은 실제 병을 참고해 단순화한 그림이며 로고는 그리지 않았습니다. 도수는 국내에서 흔히 보는 표준 보틀 기준입니다.",
     body: `<div class="iso-stage" id="brands-stage" tabindex="0" aria-label="브랜드 진열대 그림" data-fig="brands" style="aspect-ratio:${brandsFig.size}"></div><div class="peek" id="brand-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
   })}
-  <div class="chips">${brandChips}</div>
+  </div>
   <section class="card" id="brand-info" aria-live="polite"></section>
 </section>
-<section class="view" data-view="serve" role="tabpanel" hidden>
+<section class="view view-split" data-view="serve" role="tabpanel" hidden>
+  <aside class="side"><p class="side-title">마시는 방법</p><div class="chips chips-row">${serveChips}</div></aside>
+  <div class="center">
   ${k.plateHtml({
     fig: "Fig 3",
     title: "How to drink",
@@ -641,7 +647,7 @@ const html = `<!doctype html>
     caption: "층은 이해를 돕기 위해 나눠 그렸어요. 실제로는 저으면 섞입니다.",
     body: `<div class="iso-stage" id="serve-stage" tabindex="0" aria-label="즐기는 법 그림" data-fig="serve" style="aspect-ratio:${serveFig.size}"></div><div class="peek" id="serve-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
   })}
-  <div class="chips chips-row">${serveChips}</div>
+  </div>
   <section class="card" id="serve-info" aria-live="polite"></section>
 </section>
 <section class="view" data-view="guide" role="tabpanel" hidden>

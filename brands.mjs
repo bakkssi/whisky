@@ -80,7 +80,7 @@ export const BRANDS = [
   {
     id: "kakubin", taste: [2.6, 1], cat: "blended", ko: "산토리 가쿠빈", en: "Suntory Kakubin", origin: "일본", abv: 40,
     shape: { type: "square", h: 40, w: 26, d: 20, shoulder: 10, neck: 12 }, c: "#c98a2e", label: "#e9c74c", cap: "#c9a23a", capType: "screw", hex: true,
-    point: "1937년 출시. 거북 등껍질 무늬의 각진 병, 일본 하이볼 붐의 주인공.",
+    point: "1937년 출시. 거북 등껍질 무늬의 각진 병. 일본에서 하이볼용으로 가장 많이 쓰여요.",
     notes: ["꿀", "레몬", "가벼운 오크", "드라이"],
     recipe: { name: "가쿠 하이볼", serve: "highball", items: [["가쿠빈", "30ml"], ["아주 차가운 탄산수", "120ml"], ["레몬 껍질", "1조각"], ["얼음", "잔 가득"]], steps: ["얼음을 꽉 채운 잔에 위스키를 붓고 저어 차갑게 해요.", "얼음을 보충합니다.", "탄산수를 얼음에 닿지 않게 부어요. (위스키 1 : 탄산수 4)", "레몬 껍질을 짜서 넣고 세로로 한 번만 젓습니다."] },
   },

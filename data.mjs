@@ -26,7 +26,7 @@ export const WHISKIES = [
   // ── 스코틀랜드 ──
   {
     id: "speyside", group: "scotland", ko: "스페이사이드 싱글몰트", en: "Speyside Single Malt", region: "스코틀랜드 · 스페이 강 유역",
-    tagline: "과일과 꿀 향이 나는, 위스키 입문의 정석",
+    tagline: "사과·배와 꿀 향, 피트는 거의 없음",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리", peat: 2, peatNote: "거의 없음",
     stills: ["p1", "p2"], stillNote: "단식 증류기로 2번 증류", cask: "EX-BOURBON · SHERRY", caskNote: "버번 캐스크 + 셰리 캐스크",
     abv: 40, age: "12년", color: "#d9a03f", colorNote: "밝은 황금색",
@@ -34,7 +34,7 @@ export const WHISKIES = [
     serve: ["니트(그대로) 한 잔 + 물 몇 방울", "하이볼 (위스키 1 : 탄산수 3)", "칵테일: 롭 로이"],
     bottles: ["글렌피딕 12년", "글렌리벳 12년", "맥캘란 12년 셰리 오크"],
     rule: SCOTCH_RULE + " '싱글몰트'는 한 증류소에서 맥아 보리만으로 단식 증류기를 써서 만든 위스키예요. 스코틀랜드 몰트 증류소의 절반 가까이가 스페이사이드에 몰려 있어요.",
-    tip: "처음이라면 여기서 시작하세요. 향이 화려하고 맛이 부드러워서 '위스키는 독하다'는 편견이 깨집니다.",
+    tip: "향이 강하고 맛이 부드러운 편이라 처음 마셔 보기에 무난해요.",
   },
   {
     id: "highland", group: "scotland", ko: "하이랜드 싱글몰트", en: "Highland Single Malt", region: "스코틀랜드 · 북부 고지대",
@@ -50,7 +50,7 @@ export const WHISKIES = [
   },
   {
     id: "lowland", group: "scotland", ko: "로랜드 싱글몰트", en: "Lowland Single Malt", region: "스코틀랜드 · 남부 저지대",
-    tagline: "가볍고 산뜻한, 스카치계의 '화이트 와인'",
+    tagline: "풀·레몬 향, 스카치 중 가벼운 편",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리", peat: 0, peatNote: "없음",
     stills: ["p1", "p2", "p3"], stillNote: "3번 증류하는 곳이 있음 (오큰토션)", cask: "EX-BOURBON", caskNote: "주로 버번 캐스크",
     abv: 40, age: "NAS", color: "#e6bc5c", colorNote: "옅은 황금색",
@@ -62,7 +62,7 @@ export const WHISKIES = [
   },
   {
     id: "islay", group: "scotland", ko: "아일라 피티드 싱글몰트", en: "Islay Peated Single Malt", region: "스코틀랜드 · 아일라 섬",
-    tagline: "모닥불·바다 냄새, 호불호의 끝판왕",
+    tagline: "피트 연기와 바다 냄새, 취향이 크게 갈림",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리 (피트 연기로 건조)", peat: 45, peatNote: "강함 (약 40~50 ppm)",
     stills: ["p1", "p2"], stillNote: "단식 증류기로 2번 증류", cask: "EX-BOURBON", caskNote: "주로 버번 캐스크",
     abv: 40, age: "10년", color: "#e2c264", colorNote: "옅은 볏짚색",
@@ -74,7 +74,7 @@ export const WHISKIES = [
   },
   {
     id: "campbeltown", group: "scotland", ko: "캠벨타운 싱글몰트", en: "Campbeltown Single Malt", region: "스코틀랜드 · 킨타이어 반도",
-    tagline: "짭짤하고 기름진, 마니아들의 작은 산지",
+    tagline: "짭짤하고 기름진 맛, 증류소 3곳뿐인 산지",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리 (약하게 피트)", peat: 12, peatNote: "중간 (약 10~15 ppm)",
     stills: ["p1", "p2", "p3"], stillNote: "2.5회 증류 (스프링뱅크)", cask: "BOURBON · SHERRY", caskNote: "버번 + 셰리 캐스크",
     abv: 46, age: "10년", color: "#d6a64a", colorNote: "황금색",
@@ -123,7 +123,7 @@ export const WHISKIES = [
   // ── 아일랜드 ──
   {
     id: "irish", group: "ireland", ko: "아이리시 블렌디드", en: "Irish Blended Whiskey", region: "아일랜드",
-    tagline: "세 번 증류한, 가장 부드러운 한 잔",
+    tagline: "주로 3회 증류, 가볍고 부드러운 편",
     grains: [20, 50, 0, 0, 30], grainNote: "블렌드 예시(추정): 맥아·비맥아 보리(팟 스틸) + 옥수수(그레인)", peat: 0, peatNote: "없음",
     stills: ["column", "p1", "p2", "p3"], stillNote: "단식 증류기 3번 증류 + 그레인은 연속식", cask: "EX-BOURBON · SHERRY", caskNote: "버번 캐스크 + 셰리 캐스크",
     abv: 40, age: "NAS", color: "#dcae52", colorNote: "연한 황금색",
@@ -160,7 +160,7 @@ export const WHISKIES = [
   },
   {
     id: "tennessee", group: "usa", ko: "테네시 위스키", en: "Tennessee Whiskey", region: "미국 · 테네시",
-    tagline: "숯으로 한 번 거른, 더 매끄러운 버번 사촌",
+    tagline: "통에 넣기 전 숯으로 거른 버번 스타일",
     grains: [12, 80, 8, 0, 0], grainNote: "옥수수 51% 이상 (잭다니엘: 옥수수 80 · 맥아 12 · 호밀 8)", peat: 0, peatNote: "없음",
     stills: ["column", "p1", "charcoal"], stillNote: "연속식 + 더블러, 그다음 숯 여과", cask: "NEW CHARRED OAK", caskNote: "안쪽을 태운 새 오크통",
     abv: 40, age: "NAS", color: "#b5651e", colorNote: "호박색",
@@ -172,7 +172,7 @@ export const WHISKIES = [
   },
   {
     id: "wheated", group: "usa", ko: "휘티드 버번", en: "Wheated Bourbon", region: "미국 · 켄터키",
-    tagline: "호밀 대신 밀, 빵처럼 부드러운 버번",
+    tagline: "호밀 대신 밀을 넣어 순한 버번",
     grains: [14, 70, 0, 16, 0], grainNote: "옥수수 + 밀 + 맥아 (메이커스 마크: 70 · 16 · 14)", peat: 0, peatNote: "없음",
     stills: ["column", "p1"], stillNote: "연속식(컬럼) 증류 + 더블러", cask: "NEW CHARRED OAK", caskNote: "안쪽을 태운 새 오크통",
     abv: 45, age: "NAS", color: "#a65a1c", colorNote: "짙은 호박색",
@@ -184,7 +184,7 @@ export const WHISKIES = [
   },
   {
     id: "rye", group: "usa", ko: "아메리칸 라이", en: "American Rye", region: "미국 · 켄터키·인디애나 등",
-    tagline: "호밀의 후추 같은 스파이스, 클래식 칵테일의 주인공",
+    tagline: "호밀 51% 이상, 후추 같은 매운맛",
     grains: [12, 37, 51, 0, 0], grainNote: "호밀 51% 이상 (예: 호밀 51 · 옥수수 37 · 맥아 12)", peat: 0, peatNote: "없음",
     stills: ["column", "p1"], stillNote: "연속식(컬럼) 증류 + 더블러", cask: "NEW CHARRED OAK", caskNote: "안쪽을 태운 새 오크통",
     abv: 50, age: "4년", color: "#a85a1e", colorNote: "구리빛 호박색",
@@ -234,7 +234,7 @@ export const WHISKIES = [
   // ── 일본 ──
   {
     id: "japanese", group: "japan", ko: "재패니즈 위스키", en: "Japanese Whisky", region: "일본",
-    tagline: "섬세한 균형, 미즈나라 오크의 향",
+    tagline: "맛이 고르고 깔끔함, 일부는 미즈나라 오크 사용",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리 (싱글몰트 기준)", peat: 3, peatNote: "가벼움 (증류소마다 다름)",
     stills: ["p1", "p2"], stillNote: "모양이 다른 여러 단식 증류기로 2번 증류", cask: "MIZUNARA · SHERRY", caskNote: "미즈나라(일본 참나무) + 셰리 + 아메리칸 오크",
     abv: 43, age: "12년", color: "#c9862c", colorNote: "호박색",
@@ -247,7 +247,7 @@ export const WHISKIES = [
   // ── 월드 ──
   {
     id: "taiwan", group: "world", ko: "대만 싱글몰트", en: "Taiwanese Single Malt", region: "대만 · 이란현",
-    tagline: "더운 기후에서 빠르게 익는, 열대 과일 폭탄",
+    tagline: "더운 기후에서 빨리 익음, 열대 과일 향",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리", peat: 0, peatNote: "없음",
     stills: ["p1", "p2"], stillNote: "단식 증류기로 2번 증류", cask: "WINE · SHERRY · BOURBON", caskNote: "와인·셰리·버번 등 다양한 캐스크",
     abv: 40, age: "NAS", color: "#c47a26", colorNote: "진한 호박색",
@@ -271,7 +271,7 @@ export const WHISKIES = [
   },
   {
     id: "korea", group: "world", ko: "한국 싱글몰트", en: "Korean Single Malt", region: "한국 · 경기 남양주·김포 등",
-    tagline: "사계절의 큰 온도 차가 만드는 새로운 위스키",
+    tagline: "여름·겨울 온도 차가 큰 곳에서 숙성",
     grains: [100, 0, 0, 0, 0], grainNote: "100% 맥아 보리", peat: 0, peatNote: "대부분 없음",
     stills: ["p1", "p2"], stillNote: "단식 증류기로 2번 증류", cask: "BOURBON · SHERRY", caskNote: "버번·셰리 등 (증류소마다 다양)",
     abv: 46, age: "NAS", color: "#c98a34", colorNote: "황금 호박색",
