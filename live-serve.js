@@ -53,7 +53,7 @@ function select(id, { fromUser = true } = {}) {
   const total = s.layers.reduce((a, [, v]) => a + v, 0);
   peek.innerHTML = `<p class="peek-cat">${esc(s.en)}</p><p class="peek-name">${esc(s.ko)}</p><div class="ratio ratio-mini">${s.layers.map(([kind, v]) => `<i class="r-${kind}" style="flex:${v}"><span>${LABEL[kind]} ${Math.round((v / total) * 100)}%</span></i>`).join("")}</div><p class="peek-sub">${esc(s.amount)} · ${esc(s.temp)}</p><button type="button" class="peek-btn">만드는 법 보기 ↓</button>`;
   peek.querySelector(".peek-btn").addEventListener("click", () => card.scrollIntoView({ behavior: "smooth", block: "start" }));
-  if (fromUser) window.WA.setSub("serve", id);
+  if (fromUser) { window.WA.setSub("serve", id); requestAnimationFrame(() => window.WA.centerOn(stage, groups.get(id))); }
 }
 window.WA.selectServe = (id) => select(id, { fromUser: false });
 

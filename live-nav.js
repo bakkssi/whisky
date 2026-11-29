@@ -1,4 +1,4 @@
-// 화면(탭) 전환과 테마. 다른 화면의 코드가 window.WA로 서로 부른다.
+﻿// 화면(탭) 전환과 테마. 다른 화면의 코드가 window.WA로 서로 부른다.
 window.WA = window.WA || {};
 const views = [...document.querySelectorAll(".view")];
 const viewTabs = [...document.querySelectorAll("[data-view-tab]")];
@@ -60,3 +60,34 @@ document.querySelector(".theme").addEventListener("click", () => {
   root.setAttribute("data-theme", next);
   try { localStorage.setItem("wa-theme", next); } catch (e) {}
 });
+
+// ── 휴대폰: 그림 여백을 잘라내고, 크게 그려 옆으로 밀어 볼 수 있게 ──
+const narrow = matchMedia("(max-width: 760px)");
+const original = new Map();
+function fitStage(stage) {
+  const svg = stage.querySelector("svg");
+  if (!original.has(svg)) original.set(svg, svg.getAttribute("viewBox"));
+  if (!narrow.matches) { svg.setAttribute("viewBox", original.get(svg)); stage.removeAttribute("data-pan"); return; }
+  if (stage.offsetParent === null) return; // 숨은 탭은 크기를 잴 수 없음
+  svg.setAttribute("viewBox", original.get(svg));
+  const b = svg.getBBox();
+  const pad = 10;
+  svg.setAttribute("viewBox", `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.width + pad * 2).toFixed(1)} ${(b.height + pad * 2).toFixed(1)}`);
+  stage.setAttribute("data-pan", "");
+  if (!stage.dataset.panned) { stage.dataset.auto = "1"; stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2; }
+}
+function fitVisible() { document.querySelectorAll(".iso-stage").forEach(fitStage); }
+// 선택한 부품이 화면 가운데 오도록 그림을 옆으로 민다
+window.WA.centerOn = (stage, el) => {
+  if (!stage.hasAttribute("data-pan") || !el) return;
+  const s = stage.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  stage.scrollTo({ left: stage.scrollLeft + (r.left + r.width / 2) - (s.left + s.width / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
+document.querySelectorAll(".iso-stage").forEach((stage) => {
+  stage.addEventListener("scroll", () => { if (stage.dataset.auto) { delete stage.dataset.auto; return; } stage.dataset.panned = "1"; stage.closest(".iso-plate").classList.add("panned"); }, { passive: true });
+});
+window.addEventListener("wa:view", () => requestAnimationFrame(fitVisible));
+narrow.addEventListener("change", fitVisible);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitVisible);
+requestAnimationFrame(fitVisible);

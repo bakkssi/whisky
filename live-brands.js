@@ -65,6 +65,7 @@ function select(id, { focus = false, fromUser = true } = {}) {
   peek.innerHTML = `<p class="peek-cat">${esc(catOf.get(b.cat).ko)} · ${b.abv}%</p><p class="peek-name">${esc(b.ko)}</p><p class="peek-sub">추천 레시피 · <b>${esc(b.recipe.name)}</b></p><button type="button" class="peek-btn">레시피 보기 ↓</button>`;
   peek.querySelector(".peek-btn").addEventListener("click", () => card.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" }));
   if (focus) groups.get(id).focus();
+  if (fromUser) requestAnimationFrame(() => window.WA.centerOn(stage, groups.get(id)));
   if (fromUser) window.WA.setSub("brands", id);
   run();
 }
