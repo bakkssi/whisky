@@ -196,3 +196,33 @@ h1 em{font-style:normal;color:var(--amber)}
 #serve-stage[data-picked] .serve:not([data-on]){opacity:.35}
 .serve[data-on] .iso-line[data-tone="hi"]{stroke:var(--anatomy-lit)}
 .serve[data-on] .ice .iso-line{stroke:#9cc6e8}.iso[data-theme="light"] .serve[data-on] .ice .iso-line{stroke:#6f9cc2}
+
+/* 그림 위 요약 카드 */
+.peek{position:absolute;top:46px;left:22px;width:236px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--anatomy-card) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 1px var(--line),0 8px 24px #0003;border-left:3px solid var(--c,var(--amber))}
+.peek p{margin:0}
+.peek-cat{font-size:11.5px;color:var(--anatomy-muted)}
+.peek-name{margin:2px 0 6px!important;color:var(--anatomy-strong);font-size:17px;font-weight:700;line-height:1.3}
+.peek-sub{font-size:12.5px}
+.peek-sub b{color:var(--anatomy-strong)}
+.peek-btn{margin-top:10px;padding:6px 10px;border-radius:8px;border:1px solid var(--amber);background:none;color:var(--amber);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.peek-btn:hover{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.ratio-mini{height:20px;margin:4px 0 8px;font-size:10.5px}
+.ratio-mini span{white-space:nowrap;overflow:hidden}
+.hover-tip{position:absolute;top:0;left:0;pointer-events:none;padding:5px 9px;border-radius:7px;background:var(--anatomy-strong);color:var(--anatomy-page);font-size:12px;font-weight:600;white-space:nowrap;z-index:3;box-shadow:0 4px 12px #0004}
+.serve[data-hover] .iso-line[data-tone="hi"]{stroke:var(--anatomy-lit)}
+#serve-stage[data-picked] .serve[data-hover]:not([data-on]){opacity:.7}
+@media (max-width:760px){
+  .peek{position:static;width:auto;margin:14px 0 0}
+  .hover-tip{display:none}
+  .view-tab{padding:8px 8px;grid-template-columns:1fr}
+  .vt-no{display:none}
+  .vt-ko{font-size:13px;text-align:center}
+  .view-tabs{grid-template-columns:repeat(4,1fr);overflow:visible;gap:4px}
+  .chip-group{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .chip-group::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .top{padding-top:36px}
+  .lede{font-size:14.5px}
+}
+#serve-peek{left:auto;right:22px}@media (max-width:760px){#serve-peek{right:auto}}
+@media (max-width:760px){.peek{margin-bottom:22px}.chip-cat{width:auto;flex:none;min-width:70px;font-size:11.5px}}

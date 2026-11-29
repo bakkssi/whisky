@@ -6,7 +6,7 @@ import { BRANDS, CATEGORIES } from "./brands.mjs";
 
 export function buildBrands() {
   const WIDTH = 960;
-  const HEIGHT = 660;
+  const HEIGHT = 560;
   const TIER_D = 48;
   const RISE = 46;
   const X0 = -140;
@@ -18,10 +18,10 @@ export function buildBrands() {
   const SLOTS = [-112, -56, 0, 56, 112];
 
   const P = k.fitProjection(
-    [...k.boxCorners(BASE, -14, 0), [X0, Y0, tierTop(0) + 82], [X0 + W, Y0, tierTop(0) + 82]],
+    [...k.boxCorners(BASE, -14, 0), [X0, Y0, tierTop(0) + 76], [X0 + W, Y0, tierTop(0) + 76]],
     WIDTH,
     HEIGHT,
-    { pad: 24, azimuth: 62 },
+    { pad: 10, azimuth: 62 },
   );
   const at = (p) => k.iso(p, P);
   const S = (paths, style) => k.solidSvg(paths, style);
@@ -57,11 +57,11 @@ export function buildBrands() {
     const face = plan.y + plan.d;
     const px0 = 134;
     const pw = X0 + W - px0 - 4;
-    const ph = i === 3 ? 6.5 : 10;
+    const ph = i === 3 ? 7.5 : 11;
     const pz = top - ph - 1.5;
     const plate = { x: px0, y: face, w: pw, d: 1.2, r: 0.5 };
     out.push(S(k.slabOf(plate, pz, ph, P, 2, 0.3), { tone: "lo" }));
-    out.push(k.faceTextSvg(k.sideMatrix([px0 + 3, face + 1.2], pz + ph / 2 + 1.3, P, "left"), cat.short, { size: 3.6, tone: "hi" }));
+    out.push(k.faceTextSvg(k.sideMatrix([px0 + 3, face + 1.2], pz + ph / 2 + 1.8, P, "left"), cat.short, { size: 5, tone: "hi" }));
     out.push(D([at([px0 + 1.5, face + 1.2, pz + ph / 2]), at([px0 + pw - 1.5, face + 1.2, pz + ph / 2])], { size: 0.45 }));
     // 이 단의 병들
     const list = BRANDS.filter((b) => b.cat === cat.id);

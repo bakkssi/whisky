@@ -1,4 +1,4 @@
-// Fig 3 · 즐기는 법: 잔을 고르면 나머지가 흐려지고 아래에 방법이 나온다.
+﻿// Fig 3 · 즐기는 법: 잔을 고르면 나머지가 흐려지고 아래에 방법이 나온다.
 const C = SERVE_CFG;
 const stage = document.getElementById("serve-stage");
 const readout = stage.closest(".iso-plate").querySelector("[data-readout]");
@@ -10,6 +10,8 @@ const brand = new Map(C.brands.map((b) => [b.id, b]));
 const order = C.serves.map((s) => s.id);
 const LABEL = { whisky: "위스키", soda: "탄산수", water: "물", vermouth: "베르무트" };
 let current = order[0];
+const peek = document.getElementById("serve-peek");
+const tip = stage.closest(".iso-plate").querySelector(".hover-tip");
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function render(s) {
@@ -48,11 +50,22 @@ function select(id, { fromUser = true } = {}) {
   chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.serveChip === id)));
   readout.textContent = `${s.en} · ${s.amount}`;
   render(s);
+  const total = s.layers.reduce((a, [, v]) => a + v, 0);
+  peek.innerHTML = `<p class="peek-cat">${esc(s.en)}</p><p class="peek-name">${esc(s.ko)}</p><div class="ratio ratio-mini">${s.layers.map(([kind, v]) => `<i class="r-${kind}" style="flex:${v}"><span>${LABEL[kind]} ${Math.round((v / total) * 100)}%</span></i>`).join("")}</div><p class="peek-sub">${esc(s.amount)} · ${esc(s.temp)}</p><button type="button" class="peek-btn">만드는 법 보기 ↓</button>`;
+  peek.querySelector(".peek-btn").addEventListener("click", () => card.scrollIntoView({ behavior: "smooth", block: "start" }));
   if (fromUser) window.WA.setSub("serve", id);
 }
 window.WA.selectServe = (id) => select(id, { fromUser: false });
 
-groups.forEach((g, id) => g.addEventListener("click", () => select(id)));
+groups.forEach((g, id) => {
+  g.addEventListener("click", () => select(id));
+  g.addEventListener("pointerenter", () => { tip.textContent = byId.get(id).ko + " · " + byId.get(id).amount; tip.hidden = false; g.setAttribute("data-hover", ""); });
+  g.addEventListener("pointerleave", () => { tip.hidden = true; g.removeAttribute("data-hover"); });
+});
+stage.addEventListener("pointermove", (e) => {
+  const box = stage.closest(".iso-plate").getBoundingClientRect();
+  tip.style.transform = `translate(${e.clientX - box.left + 14}px, ${e.clientY - box.top - 30}px)`;
+});
 chips.forEach((c) => c.addEventListener("click", () => select(c.dataset.serveChip)));
 stage.addEventListener("keydown", (e) => {
   const i = order.indexOf(current);

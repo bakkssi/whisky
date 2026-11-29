@@ -1,4 +1,4 @@
-// Fig 2 · 브랜드 도감: 병을 고르면 들려 올라가고 아래에 특징과 레시피가 나온다.
+﻿// Fig 2 · 브랜드 도감: 병을 고르면 들려 올라가고 아래에 특징과 레시피가 나온다.
 const B = BRAND_CFG;
 const stage = document.getElementById("brands-stage");
 const readout = stage.closest(".iso-plate").querySelector("[data-readout]");
@@ -10,6 +10,10 @@ const catOf = new Map(B.cats.map((c) => [c.id, c]));
 const serveName = new Map(B.serves.map((s) => [s.id, s.ko]));
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const LIFT = 12;
+const HOVER = 4;
+const peek = document.getElementById("brand-peek");
+const tip = stage.closest(".iso-plate").querySelector(".hover-tip");
+let hovered = null;
 const lift = new Map(B.order.map((id) => [id, { at: 0, rate: 0 }]));
 let current = B.order[0];
 let frame = 0, last = 0, visible = true;
@@ -57,6 +61,9 @@ function select(id, { focus = false, fromUser = true } = {}) {
   chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.brandChip === id)));
   readout.textContent = `${b.en} · ${b.abv}% ABV`;
   render(b);
+  peek.style.setProperty("--c", b.c);
+  peek.innerHTML = `<p class="peek-cat">${esc(catOf.get(b.cat).ko)} · ${b.abv}%</p><p class="peek-name">${esc(b.ko)}</p><p class="peek-sub">추천 레시피 · <b>${esc(b.recipe.name)}</b></p><button type="button" class="peek-btn">레시피 보기 ↓</button>`;
+  peek.querySelector(".peek-btn").addEventListener("click", () => card.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" }));
   if (focus) groups.get(id).focus();
   if (fromUser) window.WA.setSub("brands", id);
   run();
@@ -69,7 +76,7 @@ function tick(time) {
   const calm = still.matches;
   let moving = false;
   lift.forEach((s, id) => {
-    const want = id === current ? LIFT : 0;
+    const want = id === current ? LIFT : id === hovered ? HOVER : 0;
     if (calm) { s.at = want; s.rate = 0; }
     else {
       for (let i = 0; i < 4; i++) { s.rate += ((want - s.at) * 260 - s.rate * 22) * dt / 4; s.at += s.rate * dt / 4; }
@@ -82,7 +89,15 @@ function tick(time) {
 const run = () => { if (!frame && visible) { last = 0; frame = requestAnimationFrame(tick); } };
 new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; if (visible) run(); }).observe(stage);
 
-groups.forEach((g, id) => g.addEventListener("click", () => select(id)));
+groups.forEach((g, id) => {
+  g.addEventListener("click", () => select(id));
+  g.addEventListener("pointerenter", () => { hovered = id; tip.textContent = byId.get(id).ko + " · " + byId.get(id).abv + "%"; tip.hidden = false; run(); });
+  g.addEventListener("pointerleave", () => { if (hovered === id) hovered = null; tip.hidden = true; run(); });
+});
+stage.addEventListener("pointermove", (e) => {
+  const box = stage.closest(".iso-plate").getBoundingClientRect();
+  tip.style.transform = `translate(${e.clientX - box.left + 14}px, ${e.clientY - box.top - 30}px)`;
+});
 chips.forEach((c) => c.addEventListener("click", () => select(c.dataset.brandChip)));
 stage.addEventListener("keydown", (e) => {
   const i = B.order.indexOf(current);

@@ -5,14 +5,14 @@ import { SERVES } from "./brands.mjs";
 
 export function buildServe() {
   const WIDTH = 960;
-  const HEIGHT = 460;
+  const HEIGHT = 380;
   const COUNTER = { x: -172, y: -44, w: 344, d: 104, r: 6 };
   const MAT = { x: -162, y: -30, w: 250, d: 58, r: 4 };
   const MAT_H = 2.2;
   const XS = [-136, -88, -38, 12, 62];
   const GY = -2;
 
-  const P = k.fitProjection([...k.boxCorners(COUNTER, -16, 0), [COUNTER.x, COUNTER.y, 70], [COUNTER.x + COUNTER.w, COUNTER.y, 70]], WIDTH, HEIGHT, { pad: 22, azimuth: 66 });
+  const P = k.fitProjection([...k.boxCorners(COUNTER, -16, 0), [-140, -2, 66], [COUNTER.x + COUNTER.w, COUNTER.y, 20]], WIDTH, HEIGHT, { pad: 10, azimuth: 66 });
   const at = (p) => k.iso(p, P);
   const S = (paths, style) => k.solidSvg(paths, style);
   const L = (d, style) => k.lineSvg(d, style);
@@ -38,9 +38,9 @@ export function buildServe() {
   out.push(L(ribs.join(""), { tone: "faint" }));
 
   // 이름 새김 (매트 앞 띠)
-  const strip = { x: MAT.x + 2, y: MAT.y + MAT.d + 4, w: MAT.w - 4, d: 9, r: 1 };
+  const strip = { x: MAT.x + 2, y: MAT.y + MAT.d + 4, w: MAT.w - 4, d: 11, r: 1 };
   out.push(S(k.slabOf(strip, 0, 0.6, P, 2), { tone: "lo", crease: "none" }));
-  SERVES.forEach((s, i) => out.push(k.faceTextSvg(k.topMatrix([XS[i], strip.y + 6], 0.6, P, "x"), s.en, { size: 3.2, tone: "mid", anchor: "middle" })));
+  SERVES.forEach((s, i) => out.push(k.faceTextSvg(k.topMatrix([XS[i], strip.y + 7.5], 0.6, P, "x"), s.en, { size: 4.2, tone: "hi", anchor: "middle" })));
   const t = k.topTicks(strip.x + 3, strip.x + strip.w - 3, 4, 17, strip.y + 0.6, 0.6, [1.2, 2.2], P);
   out.push(L(t.minor, { tone: "faint" }), L(t.major, { tone: "lo" }));
 

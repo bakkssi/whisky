@@ -574,7 +574,7 @@ const html = `<!doctype html>
       { mark: "lit", label: "고른 병은 위로 들리고 테두리가 밝아져요" },
     ],
     caption: "병 모양은 실제 병을 참고해 단순화한 그림이며 로고는 그리지 않았습니다. 도수는 국내에서 흔히 보는 표준 보틀 기준입니다.",
-    body: `<div class="iso-stage" id="brands-stage" tabindex="0" aria-label="브랜드 진열대 그림">${brandsFig.svg}</div>`,
+    body: `<div class="iso-stage" id="brands-stage" tabindex="0" aria-label="브랜드 진열대 그림">${brandsFig.svg}</div><div class="peek" id="brand-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
   })}
   <div class="chips">${brandChips}</div>
   <section class="card" id="brand-info" aria-live="polite"></section>
@@ -590,7 +590,7 @@ const html = `<!doctype html>
       { mark: "flat", label: "앞쪽: 지거(30/45ml 계량컵)와 바 스푼" },
     ],
     caption: "층은 이해를 돕기 위해 나눠 그렸어요. 실제로는 저으면 섞입니다.",
-    body: `<div class="iso-stage" id="serve-stage" tabindex="0" aria-label="즐기는 법 그림">${serveFig.svg}</div>`,
+    body: `<div class="iso-stage" id="serve-stage" tabindex="0" aria-label="즐기는 법 그림">${serveFig.svg}</div><div class="peek" id="serve-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
   })}
   <div class="chips chips-row">${serveChips}</div>
   <section class="card" id="serve-info" aria-live="polite"></section>
