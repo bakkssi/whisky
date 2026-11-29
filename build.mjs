@@ -664,7 +664,7 @@ const html = `<!doctype html>
   </section>
 </section>
   <footer class="foot">
-    <p>음주는 만 19세 이상, 적당히. 과음은 건강을 해칩니다. · 그림은 anatomy 아이소메트릭 키트(MIT)로 그렸습니다.</p>
+    <p>음주는 만 19세 이상, 적당히. 과음은 건강을 해칩니다.</p>
   </footer>
 </main>
 <script type="module">
