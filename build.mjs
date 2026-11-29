@@ -587,7 +587,7 @@ const html = `<!doctype html>
 <header class="top">
   <div class="wrap">
     <a class="home-link" href="https://bakkssi.github.io/sul-home/">← 전체 목록</a>
-    <p class="eyebrow">WHISKY ANATOMY · 21 TYPES</p>
+    <p class="eyebrow">WHISKY · 21 TYPES</p>
     <h1>인포그래픽으로 말아주는 <em>위스키</em></h1>
     <p class="lede">위스키 맛은 곡물, 피트 연기, 증류기, 숙성 통에 따라 달라집니다. 종류 21가지와 브랜드 20병을 그림으로 비교해 볼 수 있어요. <a class="lede-link" href="https://bakkssi.github.io/whisky-anatomy-pro/">애주가 편 보기 →</a></p>
     <button class="theme" type="button" aria-label="밝은/어두운 테마 바꾸기"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button>
