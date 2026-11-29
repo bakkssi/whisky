@@ -387,3 +387,6 @@ h1 em{font-style:normal;color:var(--amber)}
 .finder-more{margin:12px 0 0;font-size:13px;color:var(--anatomy-muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .finder-more .chip{margin:0}
 @media (max-width:900px){.finder{grid-template-columns:1fr;padding:18px}.finder-list li{grid-template-columns:auto 1fr}.finder-list .peek-btn{grid-column:2;justify-self:start}}
+
+.home-link{display:inline-block;margin:0 0 14px;font-size:13px;font-weight:600;text-decoration:none;color:var(--anatomy-muted)}
+.home-link:hover{color:var(--amber)}

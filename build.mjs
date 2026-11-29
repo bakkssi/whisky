@@ -577,7 +577,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>인포그래픽으로 알아보는 위스키</title>
+<title>인포그래픽으로 말아주는 위스키</title>
 <meta name="description" content="대표 위스키 5가지 스타일, 브랜드 20병과 레시피, 즐기는 법을 아이소메트릭 인포그래픽으로 보는 위스키 입문 가이드.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>${k.ISO_CSS}${readFileSync(join(HERE, "page.css"), "utf8")}</style>
@@ -586,8 +586,9 @@ const html = `<!doctype html>
 <body class="iso" data-theme="dark">
 <header class="top">
   <div class="wrap">
+    <a class="home-link" href="https://bakkssi.github.io/sul-home/">← 전체 목록</a>
     <p class="eyebrow">WHISKY ANATOMY · 21 TYPES</p>
-    <h1>인포그래픽으로 알아보는 <em>위스키</em></h1>
+    <h1>인포그래픽으로 말아주는 <em>위스키</em></h1>
     <p class="lede">위스키 맛은 곡물, 피트 연기, 증류기, 숙성 통에 따라 달라집니다. 종류 21가지와 브랜드 20병을 그림으로 비교해 볼 수 있어요. <a class="lede-link" href="https://bakkssi.github.io/whisky-anatomy-pro/">애주가 편 보기 →</a></p>
     <button class="theme" type="button" aria-label="밝은/어두운 테마 바꾸기"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button>
   </div>
