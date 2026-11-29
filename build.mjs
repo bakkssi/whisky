@@ -6,6 +6,9 @@ import * as k from "./kit/iso-kit.mjs";
 import * as G from "./kit/lathe.mjs";
 import { tubePieces, tubeSvg } from "./kit/tube.mjs";
 import { WHISKIES, GRAINS } from "./data.mjs";
+import { BRANDS, CATEGORIES, SERVES } from "./brands.mjs";
+import { buildBrands } from "./fig-brands.mjs";
+import { buildServe } from "./fig-serve.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WIDTH = 960;
@@ -502,13 +505,30 @@ const glossary = [
   ["니트 / 온더록 / 하이볼", "그대로 / 얼음 위에 / 탄산수를 섞어 길게."],
 ];
 
+
+// ── 새 그림들 ─────────────────────────────────────────────────────────
+const brandsFig = buildBrands();
+const serveFig = buildServe();
+const liveFile = (name) => `{\n${readFileSync(join(HERE, name), "utf8")}\n}`;
+
+const brandChips = CATEGORIES.map((c) => `<div class="chip-group"><span class="chip-cat">${esc(c.ko)}</span>${BRANDS.filter((b) => b.cat === c.id).map((b) => `<button type="button" class="chip" data-brand-chip="${b.id}" style="--c:${b.c}"><i></i>${esc(b.ko)}</button>`).join("")}</div>`).join("");
+const serveChips = SERVES.map((s, i) => `<button type="button" class="chip serve-chip" data-serve-chip="${s.id}"><b>${String(i + 1).padStart(2, "0")}</b>${esc(s.ko)}</button>`).join("");
+
+const VIEWS = [
+  { id: "anatomy", ko: "위스키 해부도", sub: "5가지 스타일" },
+  { id: "brands", ko: "브랜드 도감", sub: "20병 · 레시피" },
+  { id: "serve", ko: "즐기는 법", sub: "샷 · 온더록 · 칵테일" },
+  { id: "guide", ko: "비교 · 용어", sub: "표와 사전" },
+];
+const viewNav = VIEWS.map((v, i) => `<button type="button" class="view-tab" role="tab" data-view-tab="${v.id}" aria-selected="${i === 0}"><span class="vt-no">${String(i + 1).padStart(2, "0")}</span><span class="vt-ko">${v.ko}</span><span class="vt-sub">${v.sub}</span></button>`).join("");
+
 const html = `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>위스키 해부도</title>
-<meta name="description" content="다섯 가지 대표 위스키가 어떻게 다른지, 곡물·피트·증류기·오크통·색으로 한눈에 보는 인터랙티브 해부도.">
+<meta name="description" content="대표 위스키 5가지 스타일, 브랜드 20병과 레시피, 즐기는 법을 아이소메트릭 인포그래픽으로 보는 위스키 입문 가이드.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>${k.ISO_CSS}${readFileSync(join(HERE, "page.css"), "utf8")}</style>
 <script>try{var t=localStorage.getItem("wa-theme");document.documentElement.dataset.pref=t||"";}catch(e){}</script>
@@ -516,13 +536,15 @@ const html = `<!doctype html>
 <body class="iso" data-theme="dark">
 <header class="top">
   <div class="wrap">
-    <p class="eyebrow">WHISKY ANATOMY · 01</p>
-    <h1>다섯 잔으로 배우는 <em>위스키 해부도</em></h1>
-    <p class="lede">위스키 맛의 차이는 결국 다섯 가지에서 나옵니다. <b>무슨 곡물</b>로, <b>얼마나 연기를 쐬어</b>, <b>어떤 증류기</b>로, <b>어떤 통</b>에서 익혔는지. 아래 작업대에서 위스키를 바꿔 보면 각 부품이 어떻게 달라지는지 바로 보입니다.</p>
+    <p class="eyebrow">WHISKY ANATOMY</p>
+    <h1>그림으로 배우는 <em>위스키 해부도</em></h1>
+    <p class="lede">어떤 곡물로, 얼마나 연기를 쐬어, 어떤 증류기와 통으로 만들었는지가 맛을 정합니다. 아래 탭을 눌러 해부도, 브랜드 도감, 즐기는 법을 차례로 둘러보세요.</p>
     <button class="theme" type="button" aria-label="밝은/어두운 테마 바꾸기"><span class="theme-sun">☀</span><span class="theme-moon">☾</span></button>
   </div>
 </header>
+<nav class="view-nav" role="tablist" aria-label="화면 고르기"><div class="wrap view-tabs">${viewNav}</div></nav>
 <main class="wrap">
+<section class="view" data-view="anatomy" role="tabpanel">
   <nav class="tabs" role="tablist" aria-label="위스키 고르기">${tabs}</nav>
   ${k.plateHtml({
     fig: "Fig 1",
@@ -537,9 +559,43 @@ const html = `<!doctype html>
       { mark: "lit", label: "⑤ 글라스 색 · 비중계가 가라앉는 깊이 = 도수" },
     ],
     caption: "모든 수치는 각 스타일의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 아이리시의 곡물 비율은 블렌드의 예시(추정)입니다.",
-    body: `<div class="iso-stage" tabindex="0" aria-label="위스키 작업대 그림">${svg}</div>`,
+    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림">${svg}</div>`,
   })}
   <section class="card" id="info" aria-live="polite"></section>
+</section>
+<section class="view" data-view="brands" role="tabpanel" hidden>
+  ${k.plateHtml({
+    fig: "Fig 2",
+    title: "Back bar",
+    hint: "병을 누르거나 ← → 키",
+    readout: "",
+    keys: [
+      { mark: "raised", label: "뒤쪽 위 단부터 싱글몰트 · 블렌디드 · 버번 · 라이" },
+      { mark: "lit", label: "고른 병은 위로 들리고 테두리가 밝아져요" },
+    ],
+    caption: "병 모양은 실제 병을 참고해 단순화한 그림이며 로고는 그리지 않았습니다. 도수는 국내에서 흔히 보는 표준 보틀 기준입니다.",
+    body: `<div class="iso-stage" id="brands-stage" tabindex="0" aria-label="브랜드 진열대 그림">${brandsFig.svg}</div>`,
+  })}
+  <div class="chips">${brandChips}</div>
+  <section class="card" id="brand-info" aria-live="polite"></section>
+</section>
+<section class="view" data-view="serve" role="tabpanel" hidden>
+  ${k.plateHtml({
+    fig: "Fig 3",
+    title: "How to drink",
+    hint: "잔을 누르거나 ← → 키",
+    readout: "",
+    keys: [
+      { mark: "raised", label: "잔 속 층의 높이 = 섞는 비율" },
+      { mark: "flat", label: "앞쪽: 지거(30/45ml 계량컵)와 바 스푼" },
+    ],
+    caption: "층은 이해를 돕기 위해 나눠 그렸어요. 실제로는 저으면 섞입니다.",
+    body: `<div class="iso-stage" id="serve-stage" tabindex="0" aria-label="즐기는 법 그림">${serveFig.svg}</div>`,
+  })}
+  <div class="chips chips-row">${serveChips}</div>
+  <section class="card" id="serve-info" aria-live="polite"></section>
+</section>
+<section class="view" data-view="guide" role="tabpanel" hidden>
   <section class="section">
     <h2>한눈에 비교</h2>
     <div class="table-wrap">${table}</div>
@@ -548,6 +604,7 @@ const html = `<!doctype html>
     <h2>알아두면 편한 용어</h2>
     <dl class="glossary">${glossary.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
   </section>
+</section>
   <footer class="foot">
     <p>음주는 만 19세 이상, 적당히. 과음은 건강을 해칩니다. · 그림은 anatomy 아이소메트릭 키트(MIT)로 그렸습니다.</p>
   </footer>
@@ -555,10 +612,15 @@ const html = `<!doctype html>
 <script type="module">
 ${kitSource.replace(/<\/(script)/gi, "<\\/$1")}
 const CONFIG = ${JSON.stringify(config)};
-${live}
+const BRAND_CFG = ${JSON.stringify({ P: brandsFig.config.P, order: brandsFig.config.order, brands: BRANDS, cats: CATEGORIES, serves: SERVES.map((s) => ({ id: s.id, ko: s.ko })) })};
+const SERVE_CFG = ${JSON.stringify({ serves: SERVES, brands: BRANDS.map((b) => ({ id: b.id, ko: b.ko, c: b.c })) })};
+${liveFile("live-nav.js")}
+${liveFile("live.js")}
+${liveFile("live-brands.js")}
+${liveFile("live-serve.js")}
 </script>
 </body>
 </html>
 `;
 writeFileSync(join(HERE, "index.html"), html);
-console.log("wrote index.html", (html.length / 1024).toFixed(0) + " KB", items.length, "items");
+console.log("wrote index.html", (html.length / 1024).toFixed(0) + " KB");
