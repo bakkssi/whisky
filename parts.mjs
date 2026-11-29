@@ -102,8 +102,6 @@ export function bottleSvg(spec, x, y, z0, P) {
     }
     if (s.type === "decanter") {
       // 어깨의 깎은 면(패싯) 느낌
-      const facets = G.ribsOf(F, s.h + 0.5, s.h + s.shoulder * 0.45, r * 0.88, 16, P, { r1: r * 0.62, fade: [0.12, 0.5] });
-      body.push(k.fadedSvg(facets, { tone: "lo" }));
       body.push(L(G.arcOf(F, s.h * 0.45, r + 0.62, P), { tone: "faint" }));
     }
   } else {
@@ -120,24 +118,19 @@ export function bottleSvg(spec, x, y, z0, P) {
     body.push(S(loft(mid, bodyTop + s.shoulder * 0.45, half, bodyTop + s.shoulder * 0.8, P, { cap: false }), { tone: "hi", crease: "none" }));
     body.push(S(loft(half, bodyTop + s.shoulder * 0.8, toCircle(ring, x, y, NR), neckBase, P, { cap: false }), { tone: "hi", crease: "none" }));
     body.push(S(k.cylinder(x, y, NR, neckBase, s.neck, P, 24), { tone: "hi", crease: "none" }));
+    if (spec.hex) body.push(hexPattern(spec, x, y, z0, labelA, P), hexPattern(spec, x, y, labelB - 2.6, bodyTop, P));
     if (spec.label) {
       const lring = grow(ring, x, y, 0.3);
-      const seams = [0.38, 0.5, 0.6].map((t) => k.ringSeam(lring, labelA + (labelB - labelA) * t, P)).join("");
-      const lp = k.extrude(lring, labelA, labelB - labelA, P, { convex: true });
-      lp.fill = lp.shades.filter(Boolean).join("");
-      lp.top = "";
-      lp.crease = "";
-      lp.outline = k.ringSeam(lring, labelA, P) + k.ringSeam(lring, labelB, P);
-      body.push(`<g class="lbl">${S(lp, { tone: "mid", crease: "none", inner: L(seams, { tone: "faint" }) })}</g>`);
-    }
-    if (spec.hex) {
-      // 거북 등껍질 무늬: 보이는 두 면에 점 격자
-      const dots = [];
-      for (let zz = z0 + 3; zz < labelA - 1; zz += 3) for (let t = -0.4; t <= 0.41; t += 0.2) {
-        dots.push(at([x + s.w / 2 + 0.1, y + t * s.d, zz]));
-        dots.push(at([x + t * s.w, y + s.d / 2 + 0.1, zz]));
-      }
-      body.push(D(dots, { size: 0.5, tone: "lo" }));
+      // 비스듬한 라벨(조니워커, 불렛): 화면 오른쪽으로 갈수록 올라간다
+      const { sinA, cosA } = k.cameraOf(P);
+      const tilt = spec.slant ? Math.tan((28 * Math.PI) / 180) : 0;
+      const zOff = ([px, py]) => ((px - x) * sinA - (py - y) * cosA) * tilt;
+      const lo = (t) => lring.map((p) => [p[0], p[1], labelA + (labelB - labelA) * t + zOff(p)]);
+      const band = sideBand(lo(0), lo(1), P);
+      const lines = [0.38, 0.5, 0.6].map((t) => visibleRun(lo(t), P)).join("");
+      let extra = "";
+      if (spec.border) extra = L([0.1, 0.9].map((t) => visibleRun(lo(t), P)).join(""), { tone: "hi", className: "lbl-border" });
+      body.push(`<g class="lbl">${S(band, { tone: "mid", crease: "none", inner: L(lines, { tone: "faint" }) + extra })}</g>`);
     }
   }
   out.push(`<g class="btl">${body.join("")}</g>`);
@@ -148,29 +141,100 @@ export function bottleSvg(spec, x, y, z0, P) {
   for (let zz = z0 + 3; zz <= z0 + s.h * 0.18; zz += 1) hl.push(at([x + (vx * 0.45 + vy * 0.9) * rr, y + (vy * 0.45 - vx * 0.9) * rr, zz]));
   if (hl.length > 2) out.push(k.fadeLineSvg(hl, { fade: [1.5, 1.5], tone: "hi" }));
   // 목의 띠
-  out.push(L(k.sideArc(x, y, NR, neckTop - 3, P, 16), { tone: "lo" }));
   // 마개
   const cap = [];
-  if (s.capType === "cork") {
+  if (spec.capType === "cork") {
     cap.push(S(k.cylinder(x, y, NR + 0.5, neckTop, 1.4, P, 24), { tone: "mid" }));
     cap.push(S(k.cylinder(x, y, NR + 1.4, neckTop + 1.4, 5.5, P, 24, 0.4), { tone: "mid" }));
-  } else if (s.capType === "screw") {
+  } else if (spec.capType === "screw") {
     cap.push(S(k.cylinder(x, y, NR + 0.7, neckTop - 4, 6.5, P, 24, 0.4), { tone: "mid" }));
     cap.push(L(k.knurl(x, y, NR + 0.7, neckTop - 4, neckTop + 2.5, 22, P), { tone: "lo" }));
-  } else if (s.capType === "wax") {
-    cap.push(S(k.cylinder(x, y, NR + 1.2, neckTop - 5, 7.5, P, 24, 0.4), { tone: "mid" }));
+  } else if (spec.capType === "wax") {
+    // 손으로 담근 빨간 왁스: 둥근 머리 + 목을 타고 흘러내린 방울들
+    cap.push(S(G.solidOf([[0, NR + 1.1], [5.5, NR + 1.3, 1], [7.5, NR + 0.9, 1], [8.6, 1.2]], G.frameAlong([x, y, neckTop - 5.5], [0, 0, 1]), P), { tone: "mid" }));
+    const face = Math.atan2(vy, vx);
     const drips = [];
-    for (let i = 0; i < 7; i++) {
-      const a = Math.atan2(vy, vx) - 1.2 + i * 0.4;
-      const len = [5, 8, 4, 10, 6, 7, 4][i];
-      const px = x + Math.cos(a) * (NR + 1.25), py = y + Math.sin(a) * (NR + 1.25);
-      drips.push(k.segment([px, py, neckTop - 5], [px, py, neckTop - 5 - len], P));
-    }
-    cap.push(`<path class="iso-line drip" d="${drips.join("")}"/>`);
-  } else if (s.capType === "crown") {
+    [[-1.25, 6, 0.9], [-0.75, 11, 1.1], [-0.3, 7.5, 1], [0.15, 15, 1.2], [0.6, 9, 1], [1.05, 12, 1.1], [1.45, 5.5, 0.8]].forEach(([da, len, w]) => {
+      const a = face + da;
+      const R = NR + 0.35;
+      const edge = (side) => {
+        const pts = [];
+        for (let i = 0; i <= 10; i++) {
+          const t = i / 10;
+          const half = (w * (1 - 0.55 * t) + (t > 0.78 ? 0.7 * Math.sin(((t - 0.78) / 0.22) * Math.PI) : 0)) / R;
+          const aa = a + side * half;
+          pts.push(at([x + Math.cos(aa) * R, y + Math.sin(aa) * R, neckTop - 5 - len * t]));
+        }
+        return pts;
+      };
+      const left = edge(-1), right = edge(1).reverse();
+      drips.push(k.pathOf([...left, ...right], true));
+    });
+    cap.push(`<path class="drip" d="${drips.join("")}"/>`);
+  } else if (spec.capType === "crown") {
     cap.push(S(G.solidOf([[0, NR + 0.6], [2.5, NR + 2.4, 1], [5, NR + 2.6, 1], [6.5, NR + 1, 1], [8.5, 1.4, 1], [9, 0.6]], G.frameAlong([x, y, neckTop - 2], [0, 0, 1]), P), { tone: "mid" }));
     cap.push(D(G.dotsOf(G.frameAlong([x, y, neckTop - 2], [0, 0, 1]), 4, NR + 2.65, 12, P, { fade: [0.05, 0.4] }), { size: 0.6, tone: "hi" }));
   }
+  if (spec.neck) out.push(`<g class="neck-band" style="--n:${spec.neck}">${S(k.cylinder(x, y, NR + 0.25, neckTop - 10, 4, P, 24), { tone: "mid", crease: "none" })}</g>`);
   out.push(`<g class="cap">${cap.join("")}</g>`);
   return { svg: out.join(""), top: neckTop + 6 };
+}
+
+// 위아래 두 3D 링 사이의 보이는 옆면만 (뚜껑 없음). 라벨처럼 몸통을 감싼 띠.
+function sideBand(A, B, P) {
+  const n = A.length;
+  const V = G.viewOf(P);
+  const shades = [[], [], [], []];
+  const cx = A.reduce((s, p) => s + p[0], 0) / n, cy = A.reduce((s, p) => s + p[1], 0) / n;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const mx = (A[i][0] + A[j][0]) / 2 - cx, my = (A[i][1] + A[j][1]) / 2 - cy;
+    const ex = A[j][0] - A[i][0], ey = A[j][1] - A[i][1];
+    let nx = ey, ny = -ex;
+    if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+    if (nx * V[0] + ny * V[1] <= 1e-6) continue;
+    const tone = Math.min(3, G.toneOf([nx, ny, 0], P));
+    shades[tone].push(k.pathOf([A[i], A[j], B[j], B[i]].map((p) => k.iso(p, P)), true));
+  }
+  const sh = shades.map((s) => s.join(""));
+  return { fill: sh.join(""), shades: sh, top: "", crease: "", outline: visibleRun(A, P) + visibleRun(B, P) };
+}
+// 링 위에서 보는 사람 쪽을 향한 구간만 선으로
+function visibleRun(R, P) {
+  const n = R.length;
+  const V = G.viewOf(P);
+  const cx = R.reduce((s, p) => s + p[0], 0) / n, cy = R.reduce((s, p) => s + p[1], 0) / n;
+  const facing = R.map((p, i) => {
+    const q = R[(i + 1) % n];
+    const mx = (p[0] + q[0]) / 2 - cx, my = (p[1] + q[1]) / 2 - cy;
+    let nx = q[1] - p[1], ny = -(q[0] - p[0]);
+    if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+    return nx * V[0] + ny * V[1] > 1e-6;
+  });
+  return G.runsOf(facing).map((run) => k.pathOf([...run, (run[run.length - 1] + 1) % n].map((i) => k.iso(R[i], P)))).join("");
+}
+// 가쿠빈의 거북 등껍질(육각형) 무늬: 보이는 두 면, 라벨 아래
+function hexPattern(spec, x, y, z0, zTop, P) {
+  const s = spec.shape;
+  const r = 2.1;
+  const paths = [];
+  const hex = (u, v, toWorld) => {
+    const pts = [];
+    for (let i = 0; i <= 6; i++) {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      pts.push(k.iso(toWorld(u + r * Math.cos(a), v + r * Math.sin(a)), P));
+    }
+    paths.push(k.pathOf(pts));
+  };
+  const faces = [
+    { half: s.d / 2, toWorld: (u, v) => [x + s.w / 2 + 0.05, y + u, v] },
+    { half: s.w / 2, toWorld: (u, v) => [x + u, y + s.d / 2 + 0.05, v] },
+  ];
+  for (const f of faces) {
+    let row = 0;
+    for (let v = z0 + 3.2; v + r < zTop - 0.8; v += r * 1.5, row++) {
+      for (let u = -f.half + 3.6 + (row % 2) * r * 0.866; u + r < f.half - 2.4; u += r * 1.732) hex(u, v, f.toWorld);
+    }
+  }
+  return k.lineSvg(paths.join(""), { tone: "lo", className: "hex" });
 }

@@ -82,7 +82,7 @@ export function buildServe() {
       });
       // 체리와 칵테일 픽
       const c = [x + vx * 2 - vy * 4, y + vy * 2 + vx * 4, z0 + 30.5];
-      parts.push(L(k.segment([c[0] - vy * 3, c[1] + vx * 3, c[2] - 1], [c[0] + vy * 9, c[1] - vx * 9, c[2] + 6], P), { tone: "mid" }));
+      parts.push(L(k.segment([c[0] - vy * 3, c[1] + vx * 3, c[2] - 1], [c[0] + vy * 9, c[1] - vx * 9, c[2] + 6], P), { tone: "mid", free: "start" }));
       parts.push(`<g class="cherry">${S(G.sphereOf(c, 2.6, P), { tone: "mid", crease: "none" })}</g>`);
       parts.push(D([at([c[0] + vy * 9, c[1] - vx * 9, c[2] + 6])], { size: 0.8, tone: "hi" }));
       parts.push(L(G.circleOf(F, 32, 14.8, P, 64), { tone: "hi" }));
@@ -137,7 +137,7 @@ export function buildServe() {
         const a = -0.6 + i * 0.12;
         peel.push(at([x + Math.cos(a) * (rimR - 1.5), y + Math.sin(a) * (rimR - 1.5), z0 + rimZ - 2 - i * 0.7]));
       }
-      parts.push(`<path class="iso-line peel" d="${k.pathOf(peel)}"/>`);
+      parts.push(`<path class="iso-line peel" data-free="" d="${k.pathOf(peel)}"/>`);
     }
     return parts.join("");
   };
@@ -148,7 +148,7 @@ export function buildServe() {
   const jx = 116, jy = -16;
   const J = up(jx, jy, 0);
   const jig = [`<path class="iso-halo" d="${k.haloOf({ x: jx - 6, y: jy - 6, w: 12, d: 12, r: 6 }, 0, 1, P)}" style="filter:blur(3px)"/>`];
-  jig.push(S(G.solidOf([[0, 5.6], [0.6, 5.8], [9, 2.2, 1], [10.5, 2.2], [12, 2.4, 1], [21, 6.4], [21.6, 6.2]], J, P), { tone: "hi", crease: "none", inner: L(G.arcOf(J, 10.5, 2.25, P) + G.arcOf(J, 16, 4.4, P, { slope: 0.44 }) + G.arcOf(J, 18.5, 5.4, P, { slope: 0.44 }), { tone: "lo" }) }));
+  jig.push(S(G.solidOf([[0, 5.6], [0.6, 5.8], [9, 2.2, 1], [10.5, 2.2], [12, 2.4, 1], [21, 6.4], [21.6, 6.2]], J, P), { tone: "hi", crease: "none", inner: L(G.arcOf(J, 10.5, 2.25, P), { tone: "lo" }) }));
   jig.push(L(G.circleOf(J, 21.6, 6.2, P, 48), { tone: "mid" }));
   items.push({ key: depth([jx, jy, 0]), svg: jig.join("") });
   // 바 스푼 (누운 상태)
@@ -169,5 +169,5 @@ export function buildServe() {
     label: "바 카운터 위 매트에 잔 다섯 개가 놓여 있습니다. 왼쪽부터 샷 글라스, 큰 얼음이 든 온더록 잔, 얼음과 탄산수가 든 하이볼 잔, 물을 탄 미즈와리 잔, 체리를 올린 칵테일 쿠페. 잔 속 층의 높이는 위스키와 다른 재료를 섞는 비율입니다. 앞에는 계량 지거와 바 스푼이 있습니다.",
     body: out,
   });
-  return { svg };
+  return { svg, size: `${WIDTH}/${HEIGHT}` };
 }

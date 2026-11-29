@@ -1,5 +1,6 @@
 ﻿// node build.mjs  →  index.html (GitHub Pages에 그대로 올리면 되는 단일 파일)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as k from "./kit/iso-kit.mjs";
@@ -9,6 +10,7 @@ import { WHISKIES, GRAINS } from "./data.mjs";
 import { BRANDS, CATEGORIES, SERVES } from "./brands.mjs";
 import { buildBrands } from "./fig-brands.mjs";
 import { buildServe } from "./fig-serve.mjs";
+import { buildMap } from "./fig-map.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WIDTH = 960;
@@ -115,15 +117,16 @@ function rack() {
   const face = BOARD.y + BOARD.d;
   const minor = [];
   const major = [];
+  const topTick = [];
   for (let i = 0; i <= 20; i++) {
     const z = BIN_Z + (BIN_H * i) / 20;
     const big = i % 5 === 0;
-    for (const [x0, x1] of [[BOARD.x + 1.5, BOARD.x + (big ? 6 : 3.5)], [BOARD.x + BOARD.w - (big ? 6 : 3.5), BOARD.x + BOARD.w - 1.5]]) {
-      (big ? major : minor).push(k.segment([x0, face, z], [x1, face, z], P));
+    for (const [x0, x1] of [[BOARD.x, BOARD.x + (big ? 6 : 3.5)]]) {
+      (i === 20 ? topTick : big ? major : minor).push(k.segment([x0, face, z], [x1, face, z], P));
     }
   }
   out.push(L(minor.join(""), { tone: "lo" }), L(major.join(""), { tone: "mid" }));
-  out.push(L(k.segment([BOARD.x + BOARD.w / 2 - 24, face, BOARD_H - 5], [BOARD.x + BOARD.w / 2 + 24, face, BOARD_H - 5], P), { tone: "faint" }));
+  
   out.push(D([[BOARD.x + 3, face, BOARD_H - 3], [BOARD.x + BOARD.w - 3, face, BOARD_H - 3], [BOARD.x + 3, face, 3], [BOARD.x + BOARD.w - 3, face, 3]].map(at), { size: 0.5 }));
   out.push(k.faceTextSvg(k.sideMatrix([BOARD.x + 8, face], BOARD_H - 2.2, P, "left"), "MASH BILL %", { size: 3.4, tone: "lo" }));
   // 받침대
@@ -427,7 +430,7 @@ const D0 = dial();
 const capPieces = [];
 for (const piece of tubePieces(D0.cap, 0.8, P, { maxLength: 400 })) capPieces.push(tubeSvg(piece, { tone: "mid" }));
 put([DIAL[0], DIAL[1] - DIAL_R - 4, 0], capPieces.join(""));
-put([DIAL[0], DIAL[1], 0], D0.body + `<path data-part="needle" class="iso-line" data-tone="lit" data-free="start" d="${needleAt(WHISKIES[0].peat)}" style="stroke-width:1.2"/>` + D([at([DIAL[0], DIAL[1], DIAL_TOP + 0.3])], { size: 0.9, tone: "hi" }));
+put([DIAL[0], DIAL[1], 0], D0.body + `<path data-part="needle" class="iso-line" data-tone="lit" data-free="" d="${needleAt(WHISKIES[0].peat)}" style="stroke-width:1.2"/>` + D([at([DIAL[0], DIAL[1], DIAL_TOP + 0.3])], { size: 0.9, tone: "hi" }));
 
 // 컬럼 + 응축기 + 증기관
 const colGroup = [];
@@ -489,8 +492,9 @@ const tabs = WHISKIES.map(
     `<button class="tab" role="tab" id="tab-${w.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-index="${i}" style="--dram:${w.color}"><span class="tab-dot"></span><span class="tab-ko">${esc(w.ko)}</span><span class="tab-en">${esc(w.en)}</span></button>`,
 ).join("");
 
-const table = `<table class="compare"><thead><tr><th>스타일</th><th>곡물</th><th>증류</th><th>통</th><th>피트</th><th>대표 도수</th></tr></thead><tbody>${WHISKIES.map(
-  (w) => `<tr><th><span class="chip-dot" style="--dram:${w.color}"></span>${esc(w.ko)}</th><td>${esc(w.grainNote)}</td><td>${esc(w.stillNote)}</td><td>${esc(w.caskNote)}</td><td>${esc(w.peatNote)}</td><td>${w.abv}%</td></tr>`,
+const STYLE_BRANDS = { speyside: ["glenfiddich", "macallan", "balvenie"], islay: ["laphroaig"], bourbon: ["buffalo-trace", "makers-mark", "wild-turkey-101"], irish: ["jameson"], japanese: ["yamazaki", "kakubin"] };
+const table = `<table class="compare"><thead><tr><th>스타일</th><th>곡물</th><th>증류</th><th>통</th><th>피트</th><th>도수</th><th>도감에서 보기</th></tr></thead><tbody>${WHISKIES.map(
+  (w) => `<tr><th><span class="chip-dot" style="--dram:${w.color}"></span>${esc(w.ko)}</th><td>${esc(w.grainNote)}</td><td>${esc(w.stillNote)}</td><td>${esc(w.caskNote)}</td><td>${esc(w.peatNote)}</td><td>${w.abv}%</td><td class="go-cell">${(STYLE_BRANDS[w.id] || []).map((id) => { const b = BRANDS.find((x) => x.id === id); return `<button type="button" class="chip chip-sm" data-go-brand="${id}" style="--c:${b.c}"><i></i>${esc(b.ko)}</button>`; }).join("")}</td></tr>`,
 ).join("")}</tbody></table>`;
 
 const glossary = [
@@ -509,7 +513,16 @@ const glossary = [
 // ── 새 그림들 ─────────────────────────────────────────────────────────
 const brandsFig = buildBrands();
 const serveFig = buildServe();
-const liveFile = (name) => `{\n${readFileSync(join(HERE, name), "utf8")}\n}`;
+const mapFig = buildMap();
+const liveFile = (name, view) => (view ? `window.WA.init[${JSON.stringify(view)}] = () => {\n${readFileSync(join(HERE, name), "utf8")}\n};` : `{\n${readFileSync(join(HERE, name), "utf8")}\n}`);
+// 그림은 따로 파일로: 보는 탭의 그림만 먼저 불러온다
+mkdirSync(join(HERE, "figs"), { recursive: true });
+const FIG_VERSION = {};
+for (const [name, markup] of [["anatomy", svg], ["brands", brandsFig.svg], ["serve", serveFig.svg]]) {
+  const js = `(window.WA_FIG = window.WA_FIG || {})[${JSON.stringify(name)}] = ${JSON.stringify(markup)};\n`;
+  writeFileSync(join(HERE, "figs", name + ".js"), js);
+  FIG_VERSION[name] = createHash("sha1").update(js).digest("hex").slice(0, 8);
+}
 
 const brandChips = CATEGORIES.map((c) => `<div class="chip-group"><span class="chip-cat">${esc(c.ko)}</span>${BRANDS.filter((b) => b.cat === c.id).map((b) => `<button type="button" class="chip" data-brand-chip="${b.id}" style="--c:${b.c}"><i></i>${esc(b.ko)}</button>`).join("")}</div>`).join("");
 const serveChips = SERVES.map((s, i) => `<button type="button" class="chip serve-chip" data-serve-chip="${s.id}"><b>${String(i + 1).padStart(2, "0")}</b>${esc(s.ko)}</button>`).join("");
@@ -518,7 +531,7 @@ const VIEWS = [
   { id: "anatomy", ko: "위스키 해부도", sub: "5가지 스타일" },
   { id: "brands", ko: "브랜드 도감", sub: "20병 · 레시피" },
   { id: "serve", ko: "즐기는 법", sub: "샷 · 온더록 · 칵테일" },
-  { id: "guide", ko: "비교 · 용어", sub: "표와 사전" },
+  { id: "guide", ko: "맛 지도 · 비교", sub: "나에게 맞는 병 찾기" },
 ];
 const viewNav = VIEWS.map((v, i) => `<button type="button" class="view-tab" role="tab" data-view-tab="${v.id}" aria-selected="${i === 0}"><span class="vt-no">${String(i + 1).padStart(2, "0")}</span><span class="vt-ko">${v.ko}</span><span class="vt-sub">${v.sub}</span></button>`).join("");
 
@@ -559,7 +572,7 @@ const html = `<!doctype html>
       { mark: "lit", label: "⑤ 글라스 색 · 비중계가 가라앉는 깊이 = 도수" },
     ],
     caption: "모든 수치는 각 스타일의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 아이리시의 곡물 비율은 블렌드의 예시(추정)입니다.",
-    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림">${svg}</div>`,
+    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="anatomy" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div>`,
   })}
   <section class="card" id="info" aria-live="polite"></section>
 </section>
@@ -574,7 +587,7 @@ const html = `<!doctype html>
       { mark: "lit", label: "고른 병은 위로 들리고 테두리가 밝아져요" },
     ],
     caption: "병 모양은 실제 병을 참고해 단순화한 그림이며 로고는 그리지 않았습니다. 도수는 국내에서 흔히 보는 표준 보틀 기준입니다.",
-    body: `<div class="iso-stage" id="brands-stage" tabindex="0" aria-label="브랜드 진열대 그림">${brandsFig.svg}</div><div class="peek" id="brand-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
+    body: `<div class="iso-stage" id="brands-stage" tabindex="0" aria-label="브랜드 진열대 그림" data-fig="brands" style="aspect-ratio:${brandsFig.size}"></div><div class="peek" id="brand-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
   })}
   <div class="chips">${brandChips}</div>
   <section class="card" id="brand-info" aria-live="polite"></section>
@@ -590,12 +603,21 @@ const html = `<!doctype html>
       { mark: "flat", label: "앞쪽: 지거(30/45ml 계량컵)와 바 스푼" },
     ],
     caption: "층은 이해를 돕기 위해 나눠 그렸어요. 실제로는 저으면 섞입니다.",
-    body: `<div class="iso-stage" id="serve-stage" tabindex="0" aria-label="즐기는 법 그림">${serveFig.svg}</div><div class="peek" id="serve-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
+    body: `<div class="iso-stage" id="serve-stage" tabindex="0" aria-label="즐기는 법 그림" data-fig="serve" style="aspect-ratio:${serveFig.size}"></div><div class="peek" id="serve-peek" aria-live="polite"></div><div class="hover-tip" hidden></div>`,
   })}
   <div class="chips chips-row">${serveChips}</div>
   <section class="card" id="serve-info" aria-live="polite"></section>
 </section>
 <section class="view" data-view="guide" role="tabpanel" hidden>
+  ${k.plateHtml({
+    fig: "Fig 4",
+    title: "Flavor map",
+    hint: "점을 누르면 도감으로",
+    readout: "20 bottles",
+    keys: [{ mark: "raised", label: "가로: 가볍고 산뜻 → 묵직하고 진함" }, { mark: "raised", label: "세로: 순함 → 스모키" }],
+    caption: "위치는 대표 보틀을 기준으로 한 대략적인 느낌이에요. 왼쪽 아래일수록 입문하기 쉽고, 오른쪽 위로 갈수록 개성이 강해요.",
+    body: `<div class="map-stage">${mapFig.svg}</div>`,
+  })}
   <section class="section">
     <h2>한눈에 비교</h2>
     <div class="table-wrap">${table}</div>
@@ -614,10 +636,13 @@ ${kitSource.replace(/<\/(script)/gi, "<\\/$1")}
 const CONFIG = ${JSON.stringify(config)};
 const BRAND_CFG = ${JSON.stringify({ P: brandsFig.config.P, order: brandsFig.config.order, brands: BRANDS, cats: CATEGORIES, serves: SERVES.map((s) => ({ id: s.id, ko: s.ko })) })};
 const SERVE_CFG = ${JSON.stringify({ serves: SERVES, brands: BRANDS.map((b) => ({ id: b.id, ko: b.ko, c: b.c })) })};
+const FIG_VERSION = ${JSON.stringify(FIG_VERSION)};
 ${liveFile("live-nav.js")}
-${liveFile("live.js")}
-${liveFile("live-brands.js")}
-${liveFile("live-serve.js")}
+${liveFile("live.js", "anatomy")}
+${liveFile("live-brands.js", "brands")}
+${liveFile("live-serve.js", "serve")}
+${liveFile("live-guide.js")}
+window.WA.boot();
 </script>
 </body>
 </html>

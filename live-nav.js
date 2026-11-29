@@ -1,5 +1,33 @@
 ﻿// 화면(탭) 전환과 테마. 다른 화면의 코드가 window.WA로 서로 부른다.
 window.WA = window.WA || {};
+window.WA.init = {};
+// ── 그림 불러오기: 보는 탭의 그림만 먼저, 나머지는 브라우저가 한가할 때 ──
+const loading = {};
+function loadFig(name) {
+  if (loading[name]) return loading[name];
+  const stage = document.querySelector(`[data-fig="${name}"]`);
+  if (!stage) return Promise.resolve();
+  stage.setAttribute("data-loading", "");
+  loading[name] = new Promise((resolve) => {
+    const done = () => {
+      stage.innerHTML = window.WA_FIG[name];
+      stage.removeAttribute("data-loading");
+      stage.style.aspectRatio = "";
+      if (window.WA.init[name]) window.WA.init[name]();
+      requestAnimationFrame(() => { if (window.WA.fitVisible) window.WA.fitVisible(); });
+      resolve();
+    };
+    if (window.WA_FIG && window.WA_FIG[name]) return done();
+    const tag = document.createElement("script");
+    tag.src = `figs/${name}.js?v=${FIG_VERSION[name]}`;
+    tag.onload = done;
+    tag.onerror = () => { stage.removeAttribute("data-loading"); stage.setAttribute("data-failed", ""); resolve(); };
+    document.head.appendChild(tag);
+  });
+  return loading[name];
+}
+window.WA.loadFig = loadFig;
+window.WA.sub = (name) => { const [n, sub] = location.hash.replace(/^#/, "").split("/"); return n === name ? sub || "" : ""; };
 const views = [...document.querySelectorAll(".view")];
 const viewTabs = [...document.querySelectorAll("[data-view-tab]")];
 const names = viewTabs.map((t) => t.dataset.viewTab);
@@ -15,6 +43,7 @@ function show(name, { push = true, sub = "" } = {}) {
   const hash = "#" + name + (sub ? "/" + sub : "");
   if (push && location.hash !== hash) history.pushState(null, "", hash);
   window.scrollTo({ top: document.querySelector(".view-nav").offsetTop, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  loadFig(name);
   window.dispatchEvent(new CustomEvent("wa:view", { detail: name }));
 }
 window.WA.show = show;
@@ -76,7 +105,8 @@ function fitStage(stage) {
   stage.setAttribute("data-pan", "");
   if (!stage.dataset.panned) { stage.dataset.auto = "1"; stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2; }
 }
-function fitVisible() { document.querySelectorAll(".iso-stage").forEach(fitStage); }
+function fitVisible() { document.querySelectorAll(".iso-stage").forEach((st) => { if (st.querySelector("svg")) fitStage(st); }); }
+window.WA.fitVisible = fitVisible;
 // 선택한 부품이 화면 가운데 오도록 그림을 옆으로 민다
 window.WA.centerOn = (stage, el) => {
   if (!stage.hasAttribute("data-pan") || !el) return;
@@ -91,3 +121,12 @@ window.addEventListener("wa:view", () => requestAnimationFrame(fitVisible));
 narrow.addEventListener("change", fitVisible);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitVisible);
 requestAnimationFrame(fitVisible);
+
+window.WA.boot = () => {
+  const first = window.WA.initial.name;
+  loadFig(first).then(() => {
+    const rest = names.filter((n) => n !== first);
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+    idle(() => rest.reduce((p, n) => p.then(() => loadFig(n)), Promise.resolve()));
+  });
+};

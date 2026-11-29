@@ -26,7 +26,7 @@ function render(b) {
   card.style.setProperty("--dram", b.c);
   card.innerHTML = `
     <div class="info-head">
-      <span class="info-swatch bottle-swatch" aria-hidden="true" style="--l:${b.label || b.c}"></span>
+      <span class="mini-bottle" aria-hidden="true"></span>
       <div>
         <p class="info-region">${esc(cat.ko)} · ${esc(b.origin)}</p>
         <h2>${esc(b.ko)} <span>${esc(b.en)}</span></h2>
@@ -47,6 +47,16 @@ function render(b) {
       </div>
       <button type="button" class="link-btn" data-go-serve="${r.serve}">'${esc(serveName.get(r.serve) || "")}' 마시는 법 그림으로 보기 →</button>
     </div>`;
+  const g = groups.get(b.id);
+  const box = g.getBBox();
+  const pad = 3;
+  const clone = g.cloneNode(true);
+  clone.removeAttribute("transform");
+  clone.removeAttribute("data-on");
+  clone.removeAttribute("tabindex");
+  clone.removeAttribute("role");
+  clone.querySelectorAll(".iso-halo").forEach((h) => h.remove());
+  card.querySelector(".mini-bottle").innerHTML = `<svg class="iso-svg" viewBox="${box.x - pad} ${box.y - pad} ${box.width + pad * 2} ${box.height + pad * 2}">${clone.outerHTML}</svg>`;
   card.querySelector("[data-go-serve]").addEventListener("click", (e) => {
     window.WA.show("serve", { sub: e.currentTarget.dataset.goServe });
     window.WA.selectServe && window.WA.selectServe(e.currentTarget.dataset.goServe);
@@ -70,6 +80,8 @@ function select(id, { focus = false, fromUser = true } = {}) {
   run();
 }
 window.WA.selectBrand = (id) => select(id, { fromUser: false });
+// 숨은 탭에서는 병 크기를 잴 수 없으니, 탭이 열릴 때 카드를 다시 그린다
+window.addEventListener("wa:view", (e) => { if (e.detail === "brands") requestAnimationFrame(() => render(byId.get(current))); });
 
 function tick(time) {
   const dt = last ? Math.min((time - last) / 1000, 1 / 30) : 1 / 60;
@@ -113,5 +125,4 @@ stage.addEventListener("keydown", (e) => {
 });
 window.addEventListener("wa:sub", (e) => { if (e.detail.name === "brands") select(e.detail.sub, { fromUser: false }); });
 
-const init = window.WA.initial;
-select(init.name === "brands" && byId.has(init.sub) ? init.sub : B.order[0], { fromUser: false });
+select(byId.has(window.WA.sub("brands")) ? window.WA.sub("brands") : B.order[0], { fromUser: false });

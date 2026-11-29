@@ -37,7 +37,7 @@ function render(s) {
     </div>`;
   card.querySelectorAll("[data-go-brand]").forEach((btn) => btn.addEventListener("click", () => {
     window.WA.show("brands", { sub: btn.dataset.goBrand });
-    window.WA.selectBrand(btn.dataset.goBrand);
+    window.WA.selectBrand && window.WA.selectBrand(btn.dataset.goBrand);
   }));
 }
 
@@ -77,5 +77,4 @@ stage.addEventListener("keydown", (e) => {
   select(order[(to + order.length) % order.length]);
 });
 window.addEventListener("wa:sub", (e) => { if (e.detail.name === "serve") select(e.detail.sub, { fromUser: false }); });
-const init = window.WA.initial;
-select(init.name === "serve" && byId.has(init.sub) ? init.sub : order[0], { fromUser: false });
+select(byId.has(window.WA.sub("serve")) ? window.WA.sub("serve") : order[0], { fromUser: false });

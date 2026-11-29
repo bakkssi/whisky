@@ -136,7 +136,7 @@ const keys = (e) => {
 document.querySelector(".view[data-view=anatomy] .tabs").addEventListener("keydown", keys);
 stage.addEventListener("keydown", keys);
 
-const start = window.WA.initial.name === "anatomy" ? W.findIndex((w) => w.id === window.WA.initial.sub) : -1;
+const start = W.findIndex((w) => w.id === window.WA.sub("anatomy"));
 window.addEventListener("wa:sub", (e) => { if (e.detail.name === "anatomy") { const i = W.findIndex((w) => w.id === e.detail.sub); if (i >= 0) select(i, false, false); } });
 now.grains = [...W[Math.max(0, start)].grains];
 now.peat = W[Math.max(0, start)].peat;

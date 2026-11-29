@@ -17,17 +17,17 @@
 1. **위스키 해부도**: 5가지 스타일을 작업대 그림으로 비교
 2. **브랜드 도감**: 계단식 진열대의 20병 (싱글몰트·블렌디드·버번&테네시·라이&캐나디안), 병을 누르면 특징과 추천 레시피
 3. **즐기는 법**: 샷·온더록·하이볼·미즈와리·칵테일. 잔 속 층의 높이 = 섞는 비율
-4. **비교 · 용어**: 비교표와 용어 사전
+4. **맛 지도 · 비교**: 20병의 맛 지도(가벼움↔묵직함 × 순함↔스모키), 비교표, 용어 사전
 
 주소로 바로 열기: `#brands/jack-daniels`, `#serve/highball`, `#anatomy/islay`
 
 ## 파일
 
-- `index.html`: 완성된 페이지. 파일 하나로 동작하니 이것만 올려도 됩니다.
+- `index.html` + `figs/`: 완성된 페이지. 그림은 `figs/*.js`에 따로 있어서 보는 탭의 그림만 먼저 불러와요. **올릴 때 `figs` 폴더도 꼭 함께 올리세요.**
 - `data.mjs`: 5가지 스타일 데이터
 - `brands.mjs`: 브랜드 20병(병 모양·색·레시피)과 즐기는 법 데이터. **브랜드를 추가·수정하려면 여기를 고치세요.**
-- `fig-brands.mjs`, `fig-serve.mjs`, `parts.mjs`: 브랜드 진열대·잔 그림과 공용 부품(병, 입체)
-- `live-nav.js`, `live-brands.js`, `live-serve.js`: 탭 이동과 각 그림의 동작
+- `fig-brands.mjs`, `fig-serve.mjs`, `fig-map.mjs`, `parts.mjs`: 브랜드 진열대·잔 그림과 공용 부품(병, 입체)
+- `live-nav.js`, `live-brands.js`, `live-serve.js`, `live-guide.js`: 탭 이동과 각 그림의 동작
 - `build.mjs`: 그림을 만들고 `index.html`을 생성합니다.
 - `live.js`: 페이지 안의 애니메이션과 탭 동작
 - `page.css`: 페이지 스타일

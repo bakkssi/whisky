@@ -241,3 +241,31 @@ h1 em{font-style:normal;color:var(--amber)}
   .peek{margin:14px 14px 22px}
   .view .iso-legend{padding:0 2px}
 }
+.iso-stage[data-loading]{display:grid;place-items:center;min-height:200px}.iso-stage[data-loading]::before{content:"그림 불러오는 중…";color:var(--anatomy-muted);font-size:13px}.iso-stage[data-failed]::before{content:"그림을 불러오지 못했어요. 새로고침해 주세요.";color:var(--anatomy-muted);font-size:13px}
+.drip{fill:var(--cap);stroke:color-mix(in srgb,var(--cap) 60%,#000);stroke-width:.5;stroke-linejoin:round}
+.lbl-border{stroke:#e9e3d2!important;stroke-width:.7}
+.hex{stroke:color-mix(in srgb,var(--c) 55%,#000)!important;stroke-width:.55}
+.neck-band .iso-fill,.neck-band .iso-shade,.neck-band .iso-top{fill:var(--n);stroke:none!important}
+.neck-band .iso-shade[data-shade="0"],.neck-band .iso-shade[data-shade="1"]{fill:color-mix(in srgb,var(--n) 70%,#000)}
+.neck-band .iso-edge{stroke:color-mix(in srgb,var(--n) 50%,#000)}
+
+/* 카드의 작은 병: 진열대 그림 그대로 */
+.mini-bottle{flex:none;width:64px;height:110px;display:grid;place-items:center}
+.mini-bottle svg{width:100%;height:100%}
+/* 맛 지도 */
+.map-stage{position:relative}
+.map-svg{display:block;width:100%;height:auto;font-family:inherit}
+.map-q{fill:color-mix(in srgb,var(--amber) 6%,transparent)}
+.map-grid{stroke:var(--anatomy-faint);stroke-width:1}
+.map-grid.mid{stroke:var(--anatomy-lo);stroke-dasharray:4 4}
+.map-axis{stroke:var(--anatomy-mid);stroke-width:1.2}
+.map-label{fill:var(--anatomy-text);font-size:14px;font-weight:600}
+.map-corner{fill:var(--amber);font-size:13px;font-weight:600;opacity:.85}
+.map-pt{cursor:pointer;outline:none}
+.map-hit{fill:transparent}
+.map-dot{fill:var(--c);stroke:var(--anatomy-card);stroke-width:2;transition:r .2s}
+.map-pt text{fill:var(--anatomy-strong);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--anatomy-card);stroke-width:4px;stroke-linejoin:round}
+.map-pt:hover .map-dot,.map-pt:focus-visible .map-dot{r:9;stroke:var(--amber)}
+.map-pt:hover text,.map-pt:focus-visible text{fill:var(--amber)}
+.go-cell{min-width:170px}
+.chip-sm{padding:3px 9px;font-size:12px;margin:0 4px 4px 0}

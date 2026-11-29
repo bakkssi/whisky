@@ -86,5 +86,5 @@ export function buildBrands() {
     label: "네 단으로 된 계단식 바 진열대. 뒤쪽 위 단부터 싱글몰트, 블렌디드, 버번과 테네시, 라이와 캐나디안 위스키가 다섯 병씩 놓여 있습니다. 병을 누르면 들려 올라가며 그 위스키의 특징과 레시피가 아래에 나옵니다.",
     body: out,
   });
-  return { svg, config: { P, order: bottles } };
+  return { svg, size: `${WIDTH}/${HEIGHT}`, config: { P, order: bottles } };
 }
