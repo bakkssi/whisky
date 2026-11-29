@@ -652,6 +652,8 @@ const html = `<!doctype html>
   <section class="card" id="serve-info" aria-live="polite"></section>
 </section>
 <section class="view" data-view="guide" role="tabpanel" hidden>
+  <div class="guide-split">
+  <div class="guide-map">
   ${k.plateHtml({
     fig: "Fig 4",
     title: "Flavor map",
@@ -661,13 +663,15 @@ const html = `<!doctype html>
     caption: "위치는 대표 보틀을 기준으로 한 대략적인 느낌이에요. 왼쪽 아래일수록 입문하기 쉽고, 오른쪽 위로 갈수록 개성이 강해요.",
     body: `<div class="map-stage">${mapFig.svg}</div>`,
   })}
+  </div>
+  <section class="section guide-terms">
+    <h2>알아두면 편한 용어</h2>
+    <dl class="glossary">${glossary.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
+  </section>
+  </div>
   <section class="section">
     <h2>한눈에 비교</h2>
     <div class="table-wrap">${table}</div>
-  </section>
-  <section class="section">
-    <h2>알아두면 편한 용어</h2>
-    <dl class="glossary">${glossary.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
   </section>
 </section>
   <footer class="foot">

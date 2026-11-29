@@ -293,6 +293,15 @@ h1 em{font-style:normal;color:var(--amber)}
 
 .lede-link{margin-left:8px;text-decoration:none;font-weight:600;white-space:nowrap}
 .lede-link:hover{text-decoration:underline}
+/* 맛 지도 화면: 왼쪽 분포도, 오른쪽 용어 */
+@media (min-width:1100px){
+  .guide-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;padding-top:18px;margin-bottom:36px}
+  .guide-split .iso-figure{margin:0}
+  .guide-split .iso-plate{padding:46px 16px 40px}
+  .guide-terms{margin:0}
+  .guide-terms h2{margin-top:2px}
+  .guide-terms .glossary{grid-template-columns:repeat(2,1fr)}
+}
 /* 작업대 말풍선 */
 .bubble{position:absolute;top:0;left:0;z-index:4;width:max-content;max-width:250px;padding:10px 13px 11px;border-radius:12px;background:var(--anatomy-strong);color:var(--anatomy-page);font-size:12.5px;line-height:1.5;pointer-events:none;box-shadow:0 8px 24px #0005}
 .bubble::after{content:"";position:absolute;left:var(--arrow,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}
