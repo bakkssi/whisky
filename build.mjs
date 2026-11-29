@@ -456,22 +456,23 @@ function pipeInto(points, r, bend, list, tone = "hi") {
 // ── 조립 ─────────────────────────────────────────────────────────────
 const wrap = (attr, svg) => `<g ${attr}>${svg}</g>`;
 
-put([RACK.x + RACK.w / 2, BOARD.y, 0], rack(), -40);
-BINS.forEach((b, i) => put([b[0], b[1], 0], bin(b, i)));
-put([KILN.x + KILN.w / 2, KILN.y + KILN.d / 2, 0], kiln());
+const tipped = (key, svg, extra = "") => `<g data-tip="${key}"${extra}>${svg}</g>`;
+put([RACK.x + RACK.w / 2, BOARD.y, 0], tipped("board", rack()), -40);
+BINS.forEach((b, i) => put([b[0], b[1], 0], tipped("bin", bin(b, i), ` data-i="${i}"`)));
+put([KILN.x + KILN.w / 2, KILN.y + KILN.d / 2, 0], tipped("kiln", kiln()));
 
 const D0 = dial();
 const capPieces = [];
 for (const piece of tubePieces(D0.cap, 0.8, P, { maxLength: 400 })) capPieces.push(tubeSvg(piece, { tone: "mid" }));
-put([DIAL[0], DIAL[1] - DIAL_R - 4, 0], capPieces.join(""));
-put([DIAL[0], DIAL[1], 0], D0.body + `<path data-part="needle" class="iso-line" data-tone="lit" data-free="" d="${needleAt(WHISKIES[0].peat)}" style="stroke-width:1.2"/>` + D([at([DIAL[0], DIAL[1], DIAL_TOP + 0.3])], { size: 0.9, tone: "hi" }));
+put([DIAL[0], DIAL[1] - DIAL_R - 4, 0], tipped("dial", capPieces.join("")));
+put([DIAL[0], DIAL[1], 0], `<g data-tip="dial">` + D0.body + `<path data-part="needle" class="iso-line" data-tone="lit" data-free="" d="${needleAt(WHISKIES[0].peat)}" style="stroke-width:1.2"/>` + D([at([DIAL[0], DIAL[1], DIAL_TOP + 0.3])], { size: 0.9, tone: "hi" }) + `</g>`);
 
 // 컬럼 + 응축기 + 증기관
 const colGroup = [];
 colGroup.push(columnCondenser());
 pipeInto([[COLUMN[0], COLUMN[1], COLUMN_TOP + 9], [COLUMN[0], COLUMN[1], COLUMN_TOP + 15], [COLUMN_COND[0], COLUMN_COND[1], COLUMN_TOP + 15], [COLUMN_COND[0], COLUMN_COND[1], 100.6]], 2.2, 7, colGroup);
 colGroup.push(column());
-put([COLUMN[0], COLUMN[1], 0], wrap('data-still="column" class="still"', colGroup.join("")));
+put([COLUMN[0], COLUMN[1], 0], wrap('data-still="column" data-tip="column" class="still"', colGroup.join("")));
 
 STILLS.forEach((x, i) => {
   const parts = [];
@@ -479,17 +480,17 @@ STILLS.forEach((x, i) => {
   const cx = x + COND_DX;
   pipeInto([[x, STILL_Y, NECK_TOP - 1], [x, STILL_Y, NECK_TOP + 5], [x + 9, STILL_Y, NECK_TOP + 7], [cx, STILL_Y, NECK_TOP + 1], [cx, STILL_Y, 52.2]], 2.4, 5, parts);
   parts.push(condenser(cx));
-  put([x + 4, STILL_Y, 0], wrap(`data-still="p${i + 1}" class="still"`, parts.join("")));
+  put([x + 4, STILL_Y, 0], wrap(`data-still="p${i + 1}" data-tip="p${i + 1}" class="still"`, parts.join("")));
 });
 // 마지막 응축기 → 통
 const last = STILLS[2] + COND_DX;
 pipe([[last + 3.8, STILL_Y, 7], [CASK_O[0] + CASK_L / 2, STILL_Y, 7], [CASK_O[0] + CASK_L / 2, STILL_Y, 64], [CASK_O[0] + CASK_L / 2, CASK_O[1], 64], [CASK_O[0] + CASK_L / 2, CASK_O[1], CASK_O[2] + caskR(CASK_L / 2) + 1.4]], 1.6, 6, "mid");
 
-put([CASK_O[0] + CASK_L / 2, CASK_O[1], 0], cask(), 4);
-put([VAT[0], VAT[1], 0], wrap('data-still="charcoal" class="still"', charcoalVat()));
-put([GLASS[0], GLASS[1], 0], glass());
-put([BOTTLE[0], BOTTLE[1], 0], bottle());
-put([JAR[0], JAR[1], 0], jar() + `<g data-part="hydrometer" transform="${k.translateAlong(P, [0, 0, HYDRO_REST])}">${hydrometer()}</g>` + jarFront());
+put([CASK_O[0] + CASK_L / 2, CASK_O[1], 0], tipped("cask", cask()), 4);
+put([VAT[0], VAT[1], 0], wrap('data-still="charcoal" data-tip="charcoal" class="still"', charcoalVat()));
+put([GLASS[0], GLASS[1], 0], tipped("glass", glass()));
+put([BOTTLE[0], BOTTLE[1], 0], tipped("bottle", bottle()));
+put([JAR[0], JAR[1], 0], `<g data-tip="jar">` + jar() + `<g data-part="hydrometer" transform="${k.translateAlong(P, [0, 0, HYDRO_REST])}">${hydrometer()}</g>` + jarFront() + `</g>`);
 
 items.sort((a, b) => a.key - b.key);
 
@@ -609,7 +610,7 @@ const html = `<!doctype html>
       { mark: "raised", label: "⑥ 숯 여과통: 테네시 위스키에서만 켜져요" },
     ],
     caption: "모든 수치는 각 종류의 대표 보틀 기준 대략값입니다. 피트 ppm은 몰트 단계의 페놀 수치이고, 블렌드·캐나디안·콘 위스키 등의 곡물 비율은 대표적인 예시입니다.",
-    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="anatomy" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div>`,
+    body: `<div class="iso-stage" id="bench-stage" tabindex="0" aria-label="위스키 작업대 그림" data-fig="anatomy" style="aspect-ratio:${WIDTH}/${HEIGHT}"></div><div class="bubble" id="bench-tip" role="tooltip" hidden></div>`,
   })}
   </div>
   <section class="card" id="info" aria-live="polite"></section>

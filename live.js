@@ -124,6 +124,53 @@ function select(next, focus = false, fromUser = true) {
 }
 
 tabs.forEach((t, i) => t.addEventListener("click", () => select(i)));
+
+// ── 부품 위에 마우스를 올리면 말풍선 설명 ──
+const bubble = document.getElementById("bench-tip");
+const plateBox = stage.closest(".iso-plate");
+const used = (key) => W[index].stills.includes(key);
+const usedNote = (key) => (used(key) ? "이 위스키에 사용" : "이 위스키에는 쓰지 않음");
+const TIPS = {
+  board: () => ["매시빌 눈금판", "1 · 곡물 배합", "유리관 높이를 읽는 눈금이에요. 다섯 관을 합치면 100%."],
+  bin: (g) => { const i = +g.dataset.i; const gr = C.grains[i]; const v = W[index].grains[i]; return [`${gr.ko} 관`, "1 · 곡물 배합", `${W[index].ko}에는 ${gr.ko}가 ${v}% 들어가요.`]; },
+  kiln: () => ["킬른 (건조 가마)", "2 · 몰팅과 건조", "싹 틔운 보리를 말리는 가마. 바닥에서 피트를 태우면 그 연기가 보리에 배요."],
+  dial: () => ["피트 다이얼", "2 · 훈연 정도", `몰트에 밴 페놀 함량을 ppm으로 표시해요. 지금 ${W[index].peat} ppm.`],
+  column: () => ["연속식 (컬럼) 증류기", "3 · 증류", `기둥 안의 여러 단을 거치며 쉬지 않고 증류해요. 가볍고 깨끗한 원액이 나와요. ${usedNote("column")}.`],
+  p1: () => ["1차 단식 증류기 (워시 스틸)", "3 · 증류", `발효액(약 8%)을 끓여 20%대의 로우 와인을 받아요. ${usedNote("p1")}.`],
+  p2: () => ["2차 단식 증류기 (스피릿 스틸)", "3 · 증류", `로우 와인을 다시 증류해 70% 안팎의 원액을 받아요. ${usedNote("p2")}.`],
+  p3: () => ["3차 단식 증류기", "3 · 증류", `한 번 더 증류하면 더 가볍고 부드러워져요. 아이리시가 주로 써요. ${usedNote("p3")}.`],
+  charcoal: () => ["숯 여과통", "3-1 · 숯 여과", `통에 넣기 전 사탕단풍 숯으로 원액을 거르는 '링컨 카운티 공정'. ${usedNote("charcoal")}.`],
+  cask: () => ["오크통", "4 · 숙성", `${W[index].caskNote}. 숙성 ${W[index].age}.`],
+  bottle: () => ["병입", "5 · 병입", "숙성한 원액에 물을 타 도수를 맞추고 병에 담아요."],
+  glass: () => ["테이스팅 글라스", "6 · 시음", `색은 ${W[index].colorNote}. 대부분 통에서 배어 나온 색이에요.`],
+  jar: () => ["비중계", "도수 재기", `알코올이 많을수록 액체가 가벼워져 비중계가 더 깊이 가라앉아요. 지금 ${W[index].abv}%.`],
+};
+let tipFor = null;
+function showTip(g, e) {
+  const [name, step, text] = TIPS[g.dataset.tip](g);
+  bubble.innerHTML = `<span class="bubble-step">${esc(step)}</span><b>${esc(name)}</b><span>${esc(text)}</span>`;
+  bubble.hidden = false;
+  tipFor = g;
+  moveTip(e);
+}
+function moveTip(e) {
+  const box = plateBox.getBoundingClientRect();
+  const w = bubble.offsetWidth, h = bubble.offsetHeight;
+  let x = e.clientX - box.left - w / 2;
+  x = Math.max(8, Math.min(box.width - w - 8, x));
+  let y = e.clientY - box.top - h - 18;
+  const below = y < 8;
+  if (below) y = e.clientY - box.top + 22;
+  bubble.classList.toggle("below", below);
+  bubble.style.setProperty("--arrow", `${e.clientX - box.left - x}px`);
+  bubble.style.transform = `translate(${x}px, ${y}px)`;
+}
+svg.addEventListener("pointermove", (e) => {
+  const g = e.target.closest("[data-tip]");
+  if (!g) { bubble.hidden = true; tipFor = null; return; }
+  if (g !== tipFor) showTip(g, e); else moveTip(e);
+});
+svg.addEventListener("pointerleave", () => { bubble.hidden = true; tipFor = null; });
 // 나라별 아코디언: 한 번에 한 묶음만 펼친다
 const groups = [...document.querySelectorAll(".view[data-view=anatomy] .tab-group")];
 function openGroup(g, toggle = false) {
